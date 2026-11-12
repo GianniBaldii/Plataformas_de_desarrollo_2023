@@ -86,7 +86,18 @@ La Web migrada incluye:
 - compra transaccional que valida y descuenta stock;
 - comprobante PDF descargable.
 
-La cadena de conexión no se guarda dentro del proyecto Web: se recibe mediante `ANIROK_DB_CONNECTION`.
+La cadena de conexión no se guarda dentro del código Web. Se busca primero en la variable
+de entorno `ANIROK_DB_CONNECTION` y luego en el archivo `.env.local` de la raíz del repositorio.
+Para configurar la conexión, agregar `ANIROK_DB_CONNECTION=<cadena de conexión>` a ese archivo sin borrar las
+variables SMTP existentes. `.env.local` está excluido de Git.
+
+El script de inicio respeta una conexión personalizada y utiliza la conexión predeterminada
+de Docker únicamente cuando no hay ninguna configurada. Si se inicia la Web directamente
+desde Visual Studio sin el script, configurar la variable de entorno o `.env.local`.
+Si falta la configuración, la Web informa el problema sin conectarse a otra base.
+Si la variable se modifica en PowerShell, cerrar Visual Studio y abrirlo
+desde esa misma ventana para que reciba el nuevo valor.
+Si se modifica .env.local, detener y volver a ejecutar la Web.
 
 ## Compatibilidad con Visual Studio
 

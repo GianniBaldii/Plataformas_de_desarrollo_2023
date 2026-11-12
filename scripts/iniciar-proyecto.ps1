@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
 
-# Carga opcional de credenciales locales de SMTP. El archivo está ignorado por
+# Carga opcional de conexión y credenciales SMTP locales. El archivo está ignorado por
 # Git para que nunca se publique una contraseña.
 $smtpFile = Join-Path $repo '.env.local'
 if (Test-Path $smtpFile) {
@@ -11,10 +11,12 @@ if (Test-Path $smtpFile) {
         $line = $_.Trim()
         if ($line -and -not $line.StartsWith('#') -and $line.Contains('=')) {
             $parts = $line.Split('=', 2)
-            [Environment]::SetEnvironmentVariable($parts[0].Trim(), $parts[1].Trim(), 'Process')
+            if ($parts[0].Trim() -eq 'ANIROK_DB_CONNECTION' -and
+                -not [string]::IsNullOrWhiteSpace($env:ANIROK_DB_CONNECTION)) { return }
+            [Environment]::SetEnvironmentVariable($parts[0].Trim(), $parts[1].Trim().Trim('"'), 'Process')
         }
     }
-    Write-Host 'Configuración SMTP local cargada.' -ForegroundColor Green
+    Write-Host 'Configuración local cargada.' -ForegroundColor Green
 }
 
 Write-Host '== Anirok: iniciando base y entorno ==' -ForegroundColor Cyan
@@ -54,9 +56,10 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host 'SQL Server está listo en localhost:1433.' -ForegroundColor Green
 docker compose ps
 
-# Evita que Visual Studio herede una cadena antigua de LocalDB o una contraseña
-# anterior. Ambas aplicaciones usan esta misma conexión de desarrollo.
-$env:ANIROK_DB_CONNECTION = 'Server=localhost,1433;Database=anirok2;User Id=sa;Password=Anirok_dev_2026!;TrustServerCertificate=True'
+# Respeta una conexión personalizada. El valor predeterminado es para Docker local.
+if ([string]::IsNullOrWhiteSpace($env:ANIROK_DB_CONNECTION)) {
+    $env:ANIROK_DB_CONNECTION = 'Server=localhost,1433;Database=anirok2;User Id=sa;Password=Anirok_dev_2026!;TrustServerCertificate=True'
+}
 
 $solution = Join-Path $repo 'Anirok\EjemploABM.sln'
 $devenv = 'C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\devenv.exe'

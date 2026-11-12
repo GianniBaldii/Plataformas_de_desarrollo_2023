@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Data.Entity;
 using System.Data.Entity.ModelConfiguration.Conventions;
 using System.Configuration;
+using System.IO;
 
 namespace AnirokWeb.Models
 {
@@ -18,10 +19,33 @@ namespace AnirokWeb.Models
 
         internal static string ResolveConnectionString()
         {
-            // Desarrollo local: la Web siempre usa el SQL Server publicado por
-            // Docker. Así IIS Express no puede recuperar una cadena vieja de
-            // LocalDB o una contraseña heredada del entorno.
-            return "Server=localhost,1433;Database=anirok2;User Id=sa;Password=Anirok_dev_2026!;TrustServerCertificate=True;";
+            const string nombreVariable = "ANIROK_DB_CONNECTION";
+            var conexion = Environment.GetEnvironmentVariable(nombreVariable);
+            if (!string.IsNullOrWhiteSpace(conexion)) return conexion.Trim();
+
+            // Permite iniciar desde Visual Studio sin depender del entorno de PowerShell.
+            foreach (var inicio in new[] { AppDomain.CurrentDomain.BaseDirectory, Environment.CurrentDirectory })
+            {
+                var carpeta = new DirectoryInfo(inicio);
+                while (carpeta != null)
+                {
+                    var archivo = Path.Combine(carpeta.FullName, ".env.local");
+                    if (File.Exists(archivo))
+                    {
+                        foreach (var linea in File.ReadLines(archivo))
+                        {
+                            var texto = linea.Trim();
+                            if (!texto.StartsWith(nombreVariable + "=", StringComparison.OrdinalIgnoreCase)) continue;
+                            conexion = texto.Substring(nombreVariable.Length + 1).Trim().Trim('"');
+                            if (!string.IsNullOrWhiteSpace(conexion)) return conexion;
+                        }
+                    }
+                    carpeta = carpeta.Parent;
+                }
+            }
+
+            throw new ConfigurationErrorsException(
+                "Configurá ANIROK_DB_CONNECTION en las variables de entorno o en .env.local antes de iniciar Anirok Web.");
         }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)

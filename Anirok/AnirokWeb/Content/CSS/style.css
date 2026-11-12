@@ -163,10 +163,10 @@ input {
 .login-submit:hover {
     background: #171717;
 }
-
+.cart-nav-link { position: relative; }
 .cart-nav-link .cart-count { position:absolute; top:-5px; right:-5px; min-width:19px; height:19px; padding:0 5px; border-radius:999px; background:#fff; color:#b80000; font-size:11px; font-weight:900; line-height:19px; text-align:center; }
 .cart-ajax-notice { position:fixed; z-index:2100; right:22px; bottom:22px; display:flex; align-items:center; gap:10px; max-width:360px; padding:14px 16px; border-radius:12px; color:#fff; background:#171717; box-shadow:0 10px 28px rgba(0,0,0,.25); opacity:0; transform:translateY(14px); pointer-events:none; transition:.2s ease; }
-.cart-ajax-notice.is-visible { opacity:1; transform:translateY(0); }
+.cart-ajax-notice.is-visible { opacity:1; transform:translateY(0);  pointer-events: auto;}
 .cart-ajax-notice.is-success { border-left:4px solid #20b26b; }
 .cart-ajax-notice.is-error { border-left:4px solid #df0202; }
 .cart-ajax-notice a { margin-left:auto; color:#fff; font-weight:900; text-decoration:underline; white-space:nowrap; }

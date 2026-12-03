@@ -1,4 +1,4 @@
-﻿using AnirokWeb.Models;
+using AnirokWeb.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -88,7 +88,7 @@ namespace AnirokWeb.Controllers
             if (producto == null)
             {
                 // Manejo de error: Producto no encontrado
-                return RedirectToAction("Categoria");
+                return HttpNotFound();
             }
             ViewBag.Title = producto.Nombre;
             return View("DetalleProducto", producto);

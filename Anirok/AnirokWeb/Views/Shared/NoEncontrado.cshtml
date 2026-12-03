@@ -1,0 +1,23 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Página no encontrada | Anirok</title>
+    @Html.Partial("_Fuentes")
+    <link rel="stylesheet" href="@Url.Content("~/Content/CSS/style.css?v=20261203-404")" />
+</head>
+<body class="not-found-page">
+    <main class="not-found__card" aria-labelledby="titulo-no-encontrado">
+        <img class="not-found__logo" src="@Url.Content("~/Content/Images/logo_anirok.png")" alt="Anirok" />
+        <p class="not-found__code">404</p>
+        <h1 id="titulo-no-encontrado" class="not-found__title">Página no encontrada</h1>
+        <p class="not-found__message">La página que buscás no existe o ya no está disponible.</p>
+        <p class="not-found__message">Revisá la dirección o volvé al inicio para seguir navegando.</p>
+        <a class="not-found__link" href="@Url.Action("Index", "Home")">Volver al inicio</a>
+    </main>
+</body>
+</html>

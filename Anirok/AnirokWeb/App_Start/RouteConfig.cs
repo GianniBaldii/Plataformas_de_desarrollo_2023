@@ -19,6 +19,12 @@ namespace AnirokWeb
                 defaults: new { controller = "Producto", action = "Imagen" }
             );
 
+            routes.MapRoute(
+                name: "BuscarProducto",
+                url: "Producto/Buscar",
+                defaults: new { controller = "Producto", action = "Buscar" }
+            );
+
             // Nueva ruta para manejar las categorías de productos
             routes.MapRoute(
                 name: "Categoria",

@@ -7,7 +7,16 @@
         <h1>Contacto</h1><p>Dejanos tu consulta y te respondemos a la brevedad.</p>
         @if (Model.Enviado)
         {
-            <div class="alert alert-success"><h2>Consulta recibida</h2><p>Guardamos tu mensaje correctamente. Te vamos a responder a <b>@Model.Email</b>.</p><a class="btn btn-black" href="@Url.Action("Index", "Home")">Volver a la tienda</a></div>
+            <div class="alert alert-success">
+                <h2>Consulta recibida</h2><p>Guardamos tu mensaje correctamente.</p>
+
+                <p><strong>Asunto:</strong> @Model.Asunto</p>
+                <p><strong>Email:</strong> @Model.Email</p>
+                <p><strong>Mensaje:</strong></p>
+                <p style="white-space: pre-wrap;">@Model.Mensaje</p>
+
+                <p>Te vamos a responder a <b>@Model.Email</b>.</p><a class="btn btn-black" href="@Url.Action("Index", "Home")">Volver a la tienda</a>
+            </div>
         }
         else
         {

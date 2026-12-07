@@ -22,6 +22,11 @@ namespace EjemploABM
             EstiloAplicacion.Aplicar(this);
             Text = "Anirok - Iniciar sesión";
             AcceptButton = btn_log;
+            labelError.AutoSize = false;
+            labelError.Size = new Size(500, 42);
+            labelError.MaximumSize = new Size(500, 42);
+            labelError.TextAlign = ContentAlignment.TopLeft;
+            labelError.AutoEllipsis = false;
             labelError.Visible = false;
         }
 
@@ -74,7 +79,7 @@ namespace EjemploABM
                 if (Program.logueado == null || (Program.logueado.Rol != 1 && Program.logueado.Rol != 2))
                 {
                     Program.logueado = null;
-                    labelError.Text = "Esta cuenta es de cliente. El acceso al Desktop está reservado para administración y ventas.";
+                    labelError.Text = "Acceso no disponible para clientes.\nIngresá desde la tienda Web.";
                     labelError.Visible = true;
                     textBox2.Clear();
                     return;

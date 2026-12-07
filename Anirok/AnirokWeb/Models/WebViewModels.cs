@@ -37,7 +37,7 @@ namespace AnirokWeb.Models
         [Required, StringLength(80), Display(Name = "Asunto")]
         public string Asunto { get; set; }
 
-        [Required, EmailAddress, Display(Name = "Email")]
+        [Required, EmailAddress, StringLength(150), Display(Name = "Email")]
         public string Email { get; set; }
 
         [Required, StringLength(1000, MinimumLength = 10), Display(Name = "Mensaje")]

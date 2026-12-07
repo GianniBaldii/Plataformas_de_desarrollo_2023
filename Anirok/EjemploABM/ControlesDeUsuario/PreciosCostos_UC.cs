@@ -22,6 +22,7 @@ namespace EjemploABM.ControlesDeUsuario
         private readonly ComboBox cmbCategoria = new ComboBox();
         private readonly Button btnAplicarCategoria = new Button();
         private readonly Button btnRecargar = new Button();
+        private readonly Button btnHistorial = new Button();
         private readonly Button btnAnterior = new Button();
         private readonly Button btnSiguiente = new Button();
         private readonly Label lblPagina = new Label();
@@ -74,6 +75,18 @@ namespace EjemploABM.ControlesDeUsuario
             btnRecargar.Click += (s, e) => CargarProductos();
             Controls.Add(btnRecargar);
 
+            btnHistorial.Text = "Ver historial";
+            btnHistorial.Location = new Point(525, 122);
+            btnHistorial.Size = new Size(125, 32);
+            btnHistorial.BackColor = Color.FromArgb(55, 55, 60);
+            btnHistorial.ForeColor = Color.White;
+            btnHistorial.FlatStyle = FlatStyle.Flat;
+            btnHistorial.Click += (s, e) =>
+            {
+                using (var historial = new HistorialPreciosForm()) historial.ShowDialog(FindForm());
+            };
+            Controls.Add(btnHistorial);
+
             var lblAumento = new Label { Text = "Aumento %:", AutoSize = true, Location = new Point(780, 94) };
             Controls.Add(lblAumento);
             txtPorcentaje.Text = "0";
@@ -96,6 +109,7 @@ namespace EjemploABM.ControlesDeUsuario
             cmbCategoria.Location = new Point(90, 124);
             cmbCategoria.Size = new Size(250, 28);
             cmbCategoria.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbCategoria.SelectedIndexChanged += (s, e) => FiltrarGrilla();
             Controls.Add(cmbCategoria);
             btnAplicarCategoria.Text = "Aplicar a categoría";
             btnAplicarCategoria.Location = new Point(350, 122);
@@ -196,7 +210,7 @@ namespace EjemploABM.ControlesDeUsuario
         {
             try
             {
-                using (var command = new SqlCommand("SELECT id, nombre, costo, costo_moneda, cotizacion_dolar, costo_pesos, precio FROM dbo.producto ORDER BY nombre", DB_Controller.connection))
+                using (var command = new SqlCommand("SELECT id, nombre, categoria_id, costo, costo_moneda, cotizacion_dolar, costo_pesos, precio FROM dbo.producto ORDER BY nombre", DB_Controller.connection))
                 using (var adapter = new SqlDataAdapter(command))
                 {
                     tablaProductos = new DataTable();
@@ -242,7 +256,12 @@ namespace EjemploABM.ControlesDeUsuario
         {
             if (tablaProductos == null) return;
             string filtro = (txtBuscar.Text ?? string.Empty).Trim().Replace("'", "''");
-            tablaProductos.DefaultView.RowFilter = string.IsNullOrWhiteSpace(filtro) ? string.Empty : "nombre LIKE '%" + filtro + "%'";
+            var condiciones = new System.Collections.Generic.List<string>();
+            if (!string.IsNullOrWhiteSpace(filtro)) condiciones.Add("nombre LIKE '%" + filtro + "%'");
+            int categoriaId;
+            if (cmbCategoria.SelectedValue != null && !(cmbCategoria.SelectedValue is DataRowView) && int.TryParse(Convert.ToString(cmbCategoria.SelectedValue), out categoriaId) && categoriaId > 0)
+                condiciones.Add("categoria_id = " + categoriaId);
+            tablaProductos.DefaultView.RowFilter = string.Join(" AND ", condiciones);
             DataTable filtrada = tablaProductos.DefaultView.ToTable();
             int totalPaginas = filtrada.Rows.Count == 0 ? 0 : (int)Math.Ceiling((double)filtrada.Rows.Count / ElementosPorPagina);
             if (totalPaginas > 0 && paginaActual > totalPaginas) paginaActual = totalPaginas;
@@ -252,9 +271,12 @@ namespace EjemploABM.ControlesDeUsuario
             for (int i = inicio; i < fin; i++) pagina.ImportRow(filtrada.Rows[i]);
             ConfigurarColumnasGrilla();
             grilla.DataSource = pagina;
+            if (grilla.Columns.Contains("categoria_id")) grilla.Columns["categoria_id"].Visible = false;
             lblPagina.Text = totalPaginas == 0 ? "Sin resultados" : "Página " + paginaActual + " de " + totalPaginas;
             btnAnterior.Enabled = paginaActual > 1;
             btnSiguiente.Enabled = paginaActual < totalPaginas;
+            var categoriaTexto = cmbCategoria.SelectedIndex >= 0 ? " de " + cmbCategoria.Text : string.Empty;
+            lblEstado.Text = filtrada.Rows.Count + " productos visibles" + categoriaTexto;
         }
 
         private void ConfigurarColumnasGrilla()
@@ -280,6 +302,16 @@ namespace EjemploABM.ControlesDeUsuario
                 Text = "Editar costo",
                 UseColumnTextForButtonValue = true,
                 Width = 115,
+                FlatStyle = FlatStyle.Flat,
+                ReadOnly = true
+            });
+            grilla.Columns.Add(new DataGridViewButtonColumn
+            {
+                Name = "VerHistorial",
+                HeaderText = "Historial",
+                Text = "Ver cambios",
+                UseColumnTextForButtonValue = true,
+                Width = 105,
                 FlatStyle = FlatStyle.Flat,
                 ReadOnly = true
             });
@@ -309,13 +341,21 @@ namespace EjemploABM.ControlesDeUsuario
 
         private void Grilla_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0 || e.ColumnIndex < 0 || grilla.Columns[e.ColumnIndex].Name != "EditarCosto") return;
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
             var fila = grilla.Rows[e.RowIndex].DataBoundItem as DataRowView;
             if (fila == null)
             {
                 MessageBox.Show("No se pudo identificar el producto seleccionado. Recargá el listado e intentá nuevamente.", "Producto no disponible", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            if (grilla.Columns[e.ColumnIndex].Name == "VerHistorial")
+            {
+                int historialId;
+                if (int.TryParse(Convert.ToString(fila["id"], System.Globalization.CultureInfo.InvariantCulture), out historialId))
+                    using (var historial = new HistorialPreciosForm(historialId)) historial.ShowDialog(FindForm());
+                return;
+            }
+            if (grilla.Columns[e.ColumnIndex].Name != "EditarCosto") return;
             int id;
             if (!int.TryParse(Convert.ToString(fila["id"], System.Globalization.CultureInfo.InvariantCulture), out id))
             {

@@ -21,6 +21,7 @@ namespace EjemploABM
         public FormUsuarios()
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Usuario");
 
             combo_tipo.Items.Clear();
 
@@ -36,6 +37,7 @@ namespace EjemploABM
         public FormUsuarios(Usuario usr)
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Usuario");
 
             id_editar = usr.Id;
 
@@ -89,6 +91,13 @@ namespace EjemploABM
 
             int tipo = ObtenerRolSeleccionado();
 
+            var duplicado = Usuario_Controller.ObtenerDatoDuplicado(txt_nombre.Text, txt_mail.Text, txt_dni.Text);
+            if (!string.IsNullOrWhiteSpace(duplicado))
+            {
+                MessageBox.Show("Ya existe un usuario con ese " + duplicado + ". Revisá los datos e intentá nuevamente.", "Dato repetido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             // Verificar si la contraseña ya está en uso
             if (Usuario_Controller.existeContraseña(txt_contraseña.Text))
             {
@@ -110,6 +119,13 @@ namespace EjemploABM
             }
 
             int tipo = ObtenerRolSeleccionado();
+
+            var duplicado = Usuario_Controller.ObtenerDatoDuplicado(txt_nombre.Text, txt_mail.Text, txt_dni.Text, id_editar);
+            if (!string.IsNullOrWhiteSpace(duplicado))
+            {
+                MessageBox.Show("Ya existe otro usuario con ese " + duplicado + ". Revisá los datos e intentá nuevamente.", "Dato repetido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             Usuario usr = new Usuario(id_editar, txt_nombre.Text, txt_apellido.Text, txt_mail.Text, txt_telefono.Text , txt_direccion.Text , txt_dni.Text, txt_contraseña.Text, tipo);
 
@@ -161,7 +177,10 @@ namespace EjemploABM
             }
             catch (Exception ex)
             {
-                MessageBox.Show("No se pudo " + accion + ":\n" + ValidacionEntrada.LimpiarError(ex.Message), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                var detalle = ex.ToString().IndexOf("UX_usuario_nombre", StringComparison.OrdinalIgnoreCase) >= 0
+                    ? "Ya existe un usuario con ese nombre de usuario."
+                    : ValidacionEntrada.LimpiarError(ex.Message);
+                MessageBox.Show("No se pudo " + accion + ":\n" + detalle, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

@@ -112,22 +112,22 @@ namespace EjemploABM.ControlesDeUsuario
                 {
                     string temporal = dialogo.GenerarTemporal ? Usuario_Controller.ResetearContraseña(idReset) : dialogo.Contraseña;
                     if (!dialogo.GenerarTemporal) Usuario_Controller.CambiarContraseña(idReset, dialogo.Contraseña);
-                    if (dialogo.GenerarTemporal)
+                    var usuarioReset = Usuario_Controller.obtenerPorId(idReset);
+                    if (usuarioReset != null)
                     {
-                        var usuarioReset = Usuario_Controller.obtenerPorId(idReset);
                         if (!string.IsNullOrWhiteSpace(usuarioReset.Mail))
                         {
                             try
                             {
-                                EmailService.EnviarContraseñaTemporal(usuarioReset.Mail, usuarioReset.Nombre, temporal);
-                                MessageBox.Show("Contraseña temporal generada y enviada a " + usuarioReset.Mail + ".", "Contraseña actualizada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                EmailService.EnviarContraseñaActualizada(usuarioReset.Mail, usuarioReset.Nombre, temporal, dialogo.GenerarTemporal);
+                                MessageBox.Show((dialogo.GenerarTemporal ? "Contraseña temporal generada" : "Contraseña actualizada") + " y enviada a " + usuarioReset.Mail + ".", "Contraseña actualizada", MessageBoxButtons.OK, MessageBoxIcon.Information);
                             }
                             catch
                             {
-                                MessageBox.Show("Contraseña temporal generada:\n\n" + temporal + "\n\nNo se pudo enviar el mail. Quedó registrado para reintentar desde Envíos de mail.", "Contraseña actualizada", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                MessageBox.Show((dialogo.GenerarTemporal ? "Contraseña temporal generada" : "Contraseña actualizada") + ":\n\n" + temporal + "\n\nNo se pudo enviar el mail. Quedó registrado para reintentar desde Envíos de mail.", "Contraseña actualizada", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             }
                         }
-                        else MessageBox.Show("Contraseña temporal generada:\n\n" + temporal + "\n\nEl usuario no tiene mail cargado.", "Contraseña actualizada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        else MessageBox.Show((dialogo.GenerarTemporal ? "Contraseña temporal generada" : "Contraseña actualizada") + ":\n\n" + temporal + "\n\nEl usuario no tiene mail cargado.", "Contraseña actualizada", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     else MessageBox.Show("La contraseña elegida fue guardada correctamente.", "Contraseña actualizada", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }

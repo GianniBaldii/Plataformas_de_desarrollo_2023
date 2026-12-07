@@ -35,6 +35,7 @@ namespace EjemploABM
         public FormProducto()
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Producto");
             PrepararPresentacion();
 
             ConfigurarTalles();
@@ -48,6 +49,7 @@ namespace EjemploABM
         public FormProducto(Producto prod)
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Producto");
             PrepararPresentacion();
 
             id_editar = prod.Id;

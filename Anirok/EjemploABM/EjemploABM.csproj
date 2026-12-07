@@ -36,6 +36,9 @@
     <Compile Include="EditarCostoForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="ControlesDeUsuario\HistorialPreciosForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Reference Include="BouncyCastle.Crypto, Version=1.8.9.0, Culture=neutral, PublicKeyToken=0e99375e54769942">
       <HintPath>..\packages\BouncyCastle.1.8.9\lib\BouncyCastle.Crypto.dll</HintPath>
     </Reference>

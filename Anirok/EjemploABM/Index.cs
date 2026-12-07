@@ -18,11 +18,13 @@ namespace EjemploABM
     {
         private bool userScrolled = false;
         private readonly Guna2Button btnProveedores = new Guna2Button();
+        private readonly Guna2Panel panelBienvenida = new Guna2Panel();
         public Index()
         {
             InitializeComponent();
             EstiloAplicacion.Aplicar(this);
             Text = "Anirok - Administración";
+            PrepararBienvenida();
             panel1.MinimumSize = Size.Empty;
             panel1.MaximumSize = Size.Empty;
             panel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -57,8 +59,10 @@ namespace EjemploABM
             var esAdmin = Program.logueado != null && Program.logueado.Rol == 1;
             var esVendedor = Program.logueado != null && Program.logueado.Rol == 2;
             btn_users.Visible = esAdmin;
-            guna2Button7.Visible = esAdmin;
-            btnProveedores.Visible = esAdmin;
+            // El vendedor puede consultar y operar todo lo necesario para la
+            // gestión diaria. Usuarios y seguridad quedan reservados al admin.
+            guna2Button7.Visible = esAdmin || esVendedor;
+            btnProveedores.Visible = esAdmin || esVendedor;
             btn_cats.Visible = esAdmin || esVendedor;
             guna2Button5.Visible = esAdmin || esVendedor;
             guna2Button8.Visible = esAdmin || esVendedor;
@@ -66,6 +70,39 @@ namespace EjemploABM
             btn_prods.Visible = esAdmin || esVendedor;
 
 
+        }
+
+        private void PrepararBienvenida()
+        {
+            panelBienvenida.Name = "panelBienvenida";
+            panelBienvenida.FillColor = Color.FromArgb(255, 247, 247);
+            panelBienvenida.BorderColor = Color.FromArgb(238, 216, 216);
+            panelBienvenida.BorderThickness = 1;
+            panelBienvenida.BorderRadius = 12;
+            panelBienvenida.ShadowDecoration.Enabled = true;
+            panelBienvenida.ShadowDecoration.Color = Color.FromArgb(35, 120, 0, 0);
+            panelBienvenida.ShadowDecoration.Depth = 4;
+            panelBienvenida.ShadowDecoration.BorderRadius = 12;
+            panelBienvenida.Size = new Size(360, 50);
+
+            // Los labels pasan a ser parte de la tarjeta para que nunca queden
+            // separados ni se superpongan al logo o a los botones de ventana.
+            Controls.Remove(label1);
+            Controls.Remove(lb_nombre_logueado);
+            panelBienvenida.Controls.Add(label1);
+            panelBienvenida.Controls.Add(lb_nombre_logueado);
+            Controls.Add(panelBienvenida);
+
+            label1.AutoSize = true;
+            label1.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point);
+            label1.ForeColor = Color.FromArgb(70, 70, 70);
+            label1.Text = "Bienvenido,";
+            label1.Location = new Point(16, 14);
+
+            lb_nombre_logueado.AutoSize = true;
+            lb_nombre_logueado.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point);
+            lb_nombre_logueado.ForeColor = Color.FromArgb(185, 0, 0);
+            lb_nombre_logueado.Location = new Point(126, 12);
         }
 
         private void AcomodarMenu()
@@ -83,8 +120,9 @@ namespace EjemploABM
             cerrar__sesion_btn.ImageSize = new Size(26, 26);
 
             guna2CirclePictureBox1.SetBounds(Math.Max(margen, (ancho - 112) / 2), 8, 112, 76);
-            label1.Location = new Point(Math.Max(margen, ancho - 430), 24);
-            lb_nombre_logueado.Location = new Point(Math.Max(margen, ancho - 285), 22);
+            panelBienvenida.SetBounds(Math.Max(margen, ancho - 430), 10, 360, 50);
+            label1.Location = new Point(16, 14);
+            lb_nombre_logueado.Location = new Point(126, 12);
             guna2PictureBox2.SetBounds(Math.Max(0, ancho - 92), 0, 46, 43);
             guna2PictureBox1.SetBounds(Math.Max(0, ancho - 46), 0, 46, 43);
 

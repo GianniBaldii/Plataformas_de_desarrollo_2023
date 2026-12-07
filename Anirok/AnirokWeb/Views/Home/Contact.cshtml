@@ -2,31 +2,67 @@
 @{
     ViewBag.Title = "Contacto";
 }
-<main class="container py-5">
-    <div class="row justify-content-center"><section class="col-lg-8">
-        <h1>Contacto</h1><p>Dejanos tu consulta y te respondemos a la brevedad.</p>
-        @if (Model.Enviado)
-        {
-            <div class="alert alert-success">
-                <h2>Consulta recibida</h2><p>Guardamos tu mensaje correctamente.</p>
 
-                <p><strong>Asunto:</strong> @Model.Asunto</p>
-                <p><strong>Email:</strong> @Model.Email</p>
-                <p><strong>Mensaje:</strong></p>
-                <p style="white-space: pre-wrap;">@Model.Mensaje</p>
+<main class="contact-page" aria-labelledby="contacto-titulo">
+    <div class="contact-page__intro">
+        <span class="contact-page__eyebrow"><i class="fa-regular fa-comments"></i> ANIROK / ATENCIÓN</span>
+        <h1 id="contacto-titulo">Hablemos</h1>
+        <p>¿Tenés una duda sobre un producto, un pedido o tu cuenta? Dejanos tu mensaje y lo revisamos desde nuestro panel de atención.</p>
+        <div class="contact-page__note"><i class="fa-solid fa-shield-heart"></i><span>Tus datos se usan únicamente para responder esta consulta.</span></div>
+    </div>
 
-                <p>Te vamos a responder a <b>@Model.Email</b>.</p><a class="btn btn-black" href="@Url.Action("Index", "Home")">Volver a la tienda</a>
-            </div>
-        }
-        else
-        {
-            <form method="post" action="@Url.Action("Contact", "Home")">
+    @if (Model.Enviado)
+    {
+        <section class="contact-card contact-card--success" aria-live="polite">
+            <div class="contact-success-icon"><i class="fa-solid fa-check"></i></div>
+            <span class="contact-page__eyebrow"><i class="fa-solid fa-inbox"></i> MENSAJE RECIBIDO</span>
+            <h2>Gracias por escribirnos</h2>
+            <p>Guardamos tu consulta correctamente. Te vamos a responder a <strong>@Model.Email</strong>.</p>
+            <div class="contact-summary"><strong><i class="fa-regular fa-bookmark"></i> @Model.Asunto</strong><span>@Model.Mensaje</span></div>
+            <a class="contact-submit contact-submit--inline" href="@Url.Action("Index", "Home")"><i class="fa-solid fa-store"></i>Volver a la tienda</a>
+        </section>
+    }
+    else
+    {
+        <section class="contact-card" aria-label="Formulario de contacto">
+            @using (Html.BeginForm("Contact", "Home", FormMethod.Post, new { @class = "contact-form", id = "contactForm" }))
+            {
                 @Html.AntiForgeryToken()
-                <div class="mb-3">@Html.LabelFor(m => m.Asunto, new { @class = "form-label" })@Html.TextBoxFor(m => m.Asunto, new { @class = "form-control" })@Html.ValidationMessageFor(m => m.Asunto, "", new { @class = "text-danger" })</div>
-                <div class="mb-3">@Html.LabelFor(m => m.Email, new { @class = "form-label" })@Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email" })@Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })</div>
-                <div class="mb-3">@Html.LabelFor(m => m.Mensaje, new { @class = "form-label" })@Html.TextAreaFor(m => m.Mensaje, 6, 30, new { @class = "form-control" })@Html.ValidationMessageFor(m => m.Mensaje, "", new { @class = "text-danger" })</div>
-                <button class="btn btn-primary" type="submit">Enviar consulta</button>
-            </form>
-        }
-    </section></div>
+                <div class="contact-form__row">
+                    <div class="contact-field">
+                        @Html.LabelFor(m => m.Asunto, new { @class = "contact-label" })
+                        <div class="contact-input-wrap"><i class="fa-regular fa-bookmark"></i>@Html.TextBoxFor(m => m.Asunto, new { maxlength = "80", autocomplete = "off", placeholder = "Por ejemplo: consulta por un producto" })</div>
+                        @Html.ValidationMessageFor(m => m.Asunto, "", new { @class = "contact-error" })
+                        <small><span data-counter-for="Asunto">0</span>/80</small>
+                    </div>
+                    <div class="contact-field">
+                        @Html.LabelFor(m => m.Email, new { @class = "contact-label" })
+                        <div class="contact-input-wrap"><i class="fa-regular fa-envelope"></i>@Html.TextBoxFor(m => m.Email, new { type = "email", maxlength = "150", autocomplete = "email", placeholder = "tu@email.com" })</div>
+                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "contact-error" })
+                        <small>Máximo 150 caracteres</small>
+                    </div>
+                </div>
+                <div class="contact-field">
+                    @Html.LabelFor(m => m.Mensaje, new { @class = "contact-label" })
+                    <div class="contact-input-wrap contact-input-wrap--textarea"><i class="fa-regular fa-message"></i>@Html.TextAreaFor(m => m.Mensaje, 7, 30, new { maxlength = "1000", placeholder = "Escribí tu consulta con el mayor detalle posible..." })</div>
+                    @Html.ValidationMessageFor(m => m.Mensaje, "", new { @class = "contact-error" })
+                    <small><span data-counter-for="Mensaje">0</span>/1000</small>
+                </div>
+                <button class="contact-submit" type="submit"><i class="fa-regular fa-paper-plane"></i>Enviar consulta</button>
+            }
+        </section>
+    }
 </main>
+
+@section scripts {
+    <script>
+        (function () {
+            ['Asunto', 'Mensaje'].forEach(function (name) {
+                var input = document.getElementById(name), counter = document.querySelector('[data-counter-for="' + name + '"]');
+                if (!input || !counter) return;
+                var update = function () { counter.textContent = input.value.length; };
+                input.addEventListener('input', update); update();
+            });
+        })();
+    </script>
+}

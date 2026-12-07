@@ -44,6 +44,14 @@ namespace AnirokWeb.Models
                 }
             }
 
+            // IIS Express iniciado desde Visual Studio no siempre hereda las
+            // variables de PowerShell. Web.config mantiene la configuración
+            // local necesaria para ese escenario y sigue siendo reemplazable
+            // por ANIROK_DB_CONNECTION en producción.
+            var configuracion = ConfigurationManager.ConnectionStrings["AnirokDbContext"];
+            if (configuracion != null && !string.IsNullOrWhiteSpace(configuracion.ConnectionString))
+                return configuracion.ConnectionString.Trim();
+
             throw new ConfigurationErrorsException(
                 "Configurá ANIROK_DB_CONNECTION en las variables de entorno o en .env.local antes de iniciar Anirok Web.");
         }

@@ -22,12 +22,14 @@ namespace EjemploABM
         public FormVerProd()
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Producto");
 
         }
 
         public FormVerProd(Producto prod)
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Producto");
             txt_id.Text = prod.Id.ToString();   
             txt_nombre.Text= prod.Nombre.ToString();
             txt_descripcion.Text= prod.Descripcion.ToString();

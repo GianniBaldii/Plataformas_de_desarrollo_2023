@@ -23,6 +23,7 @@ namespace EjemploABM
         public FormCategorias()
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Categoría");
             PrepararConfiguracionCatalogo();
 
             combo_tipo.Items.Clear();
@@ -38,6 +39,7 @@ namespace EjemploABM
         public FormCategorias(Categoria cat)
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Categoría");
             PrepararConfiguracionCatalogo();
 
             id_editar = cat.Id;

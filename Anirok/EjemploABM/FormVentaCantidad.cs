@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Windows.Forms;
+using EjemploABM.Servicios;
 
 namespace EjemploABM
 {
@@ -23,6 +24,7 @@ namespace EjemploABM
         public FormVentaCantidad(int stockProducto)
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Cantidad");
 
             // Almacena el stock del producto
             StockProducto = stockProducto;

@@ -47,8 +47,11 @@ namespace AnirokWeb.Controllers
                 item.Cantidad += cantidadSolicitada;
             }
             Session[CarritoKey] = carrito;
-            if (Request.IsAjaxRequest()) return Json(new { ok = true, message = producto.Nombre + " agregado al carrito.", count = carrito.Sum(x => x.Cantidad) });
-            TempData["SuccessMessage"] = "Producto añadido al carrito.";
+            var mensajeAgregado = cantidadSolicitada == 1
+                ? producto.Nombre + " se agregó al carrito."
+                : cantidadSolicitada + " unidades de " + producto.Nombre + " se agregaron al carrito.";
+            if (Request.IsAjaxRequest()) return Json(new { ok = true, message = mensajeAgregado, count = carrito.Sum(x => x.Cantidad), producto = producto.Nombre, cantidad = cantidadSolicitada });
+            TempData["SuccessMessage"] = mensajeAgregado;
             return RedirectToAction("Index");
         }
 

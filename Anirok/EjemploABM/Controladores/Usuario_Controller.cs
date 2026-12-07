@@ -117,6 +117,27 @@ namespace EjemploABM.Controladores
 
         }
 
+        public static string ObtenerDatoDuplicado(string nombre, string mail, string dni, int idExcluir = 0)
+        {
+            const string query = @"SELECT TOP 1
+                CASE WHEN nombre = @nombre THEN 'nombre de usuario'
+                     WHEN mail = @mail THEN 'email'
+                     WHEN dni = @dni THEN 'DNI' END
+                FROM dbo.usuario
+                WHERE id <> @id AND (nombre = @nombre OR mail = @mail OR dni = @dni);";
+            using (var connection = DB_Controller.CrearConexion())
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@nombre", (nombre ?? string.Empty).Trim());
+                command.Parameters.AddWithValue("@mail", (mail ?? string.Empty).Trim());
+                command.Parameters.AddWithValue("@dni", (dni ?? string.Empty).Trim());
+                command.Parameters.AddWithValue("@id", idExcluir);
+                connection.Open();
+                var valor = command.ExecuteScalar();
+                return valor == null || valor == DBNull.Value ? null : Convert.ToString(valor);
+            }
+        }
+
 
         // OBTENER EL MAX ID
 

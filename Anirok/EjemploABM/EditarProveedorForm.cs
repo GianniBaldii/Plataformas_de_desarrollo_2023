@@ -15,16 +15,19 @@ namespace EjemploABM
         public EditarProveedorForm(Proveedor proveedor = null)
         {
             Text = proveedor == null ? "Nuevo proveedor" : "Editar proveedor";
-            StartPosition = FormStartPosition.CenterParent; FormBorderStyle = FormBorderStyle.FixedDialog; MinimizeBox = false; MaximizeBox = false; ShowInTaskbar = false; ClientSize = new Size(500, 380); Font = new Font("Segoe UI", 9F);
+            StartPosition = FormStartPosition.CenterParent; FormBorderStyle = FormBorderStyle.FixedDialog; MinimizeBox = false; MaximizeBox = false; ShowInTaskbar = false; ClientSize = new Size(540, 430); BackColor = EstiloAplicacion.Fondo; Font = new Font("Segoe UI", 9F);
+            var encabezado = new Panel { Dock = DockStyle.Top, Height = 64, BackColor = EstiloAplicacion.Oscuro, Padding = new Padding(24, 14, 24, 10) };
+            encabezado.Controls.Add(new Label { Text = proveedor == null ? "Nuevo proveedor" : "Editar proveedor", Dock = DockStyle.Fill, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 16F) });
+            Controls.Add(encabezado);
             for (int i = 0; i < etiquetas.Length; i++)
             {
-                Controls.Add(new Label { Text = etiquetas[i] + ":", AutoSize = true, Location = new Point(24, 24 + i * 45) });
-                campos[i] = new TextBox { Location = new Point(135, 20 + i * 45), Size = new Size(335, 27), MaxLength = i == 4 ? 160 : 120 };
+                Controls.Add(new Label { Text = etiquetas[i] + ":", AutoSize = true, Location = new Point(32, 88 + i * 45), Font = new Font("Segoe UI Semibold", 9F) });
+                campos[i] = new TextBox { Location = new Point(145, 84 + i * 45), Size = new Size(355, 28), MaxLength = i == 4 ? 160 : 120, Font = new Font("Segoe UI", 10F), BorderStyle = BorderStyle.FixedSingle };
                 Controls.Add(campos[i]);
             }
             if (proveedor != null) { campos[0].Text = proveedor.Nombre; campos[1].Text = proveedor.Contacto; campos[2].Text = proveedor.Telefono; campos[3].Text = proveedor.Email; campos[4].Text = proveedor.Direccion; campos[5].Text = proveedor.Cuit; }
-            var guardar = new Button { Text = "Guardar", Location = new Point(310, 320), Size = new Size(85, 30) }; guardar.Click += Guardar_Click; Controls.Add(guardar);
-            var cancelar = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, Location = new Point(405, 320), Size = new Size(85, 30) }; Controls.Add(cancelar);
+            var guardar = new Button { Text = "Guardar", Location = new Point(310, 370), Size = new Size(95, 34), FlatStyle = FlatStyle.Flat, BackColor = EstiloAplicacion.Rojo, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 9F) }; guardar.FlatAppearance.BorderSize = 0; guardar.Click += Guardar_Click; Controls.Add(guardar);
+            var cancelar = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, Location = new Point(415, 370), Size = new Size(85, 34), FlatStyle = FlatStyle.Flat, BackColor = EstiloAplicacion.Oscuro, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 9F) }; cancelar.FlatAppearance.BorderSize = 0; Controls.Add(cancelar);
             AcceptButton = guardar; CancelButton = cancelar;
         }
 

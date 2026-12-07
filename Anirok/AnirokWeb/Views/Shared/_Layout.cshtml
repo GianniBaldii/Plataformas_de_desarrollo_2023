@@ -68,26 +68,22 @@
         <div class="container">
             <div class="row">
                 <div class="col-sm-6 col-md-3 item">
-                    <h3>Contactanos</h3>
+                    <h3>Contacto</h3>
                     <ul>
-                        <li><p><i class="m-2 fa-solid fa-phone"></i>47715792</p></li>
-                        <li><p><i class="m-2 fa-solid fa-envelope"></i>anirok-atencion@anirok.com</p></li>
-<li> <p><i class="m-2 fa-solid fa-location-dot"></i>Av. Corrientes 1234</p>
+                        <li><p><i class="m-2 fa-solid fa-envelope"></i><a href="mailto:giannibaldizzone33@gmail.com">giannibaldizzone33@gmail.com</a></p></li>
+                        <li><p><i class="m-2 fa-solid fa-message"></i>Respondemos las consultas recibidas desde el formulario.</p></li>
                     </ul>
                 </div>
                 <div class="col-sm-6 col-md-3 item">
-                    <h3>Metodos de Pago</h3>
+                    <h3>Medios de pago</h3>
                     <ul>
-                        <li> <i class="mr-2 fa-brands fa-cc-visa"></i></li>
-                        <li>   <i class="mr-2 fa-brands fa-cc-mastercard"></i></li>
-                        <li><i class="mr-2 fa-brands fa-cc-paypal"></i></li>
+                        <li><p><i class="m-2 fa-solid fa-credit-card"></i>Se informa al finalizar la compra.</p></li>
                     </ul>
                 </div>
                 <div class="col-md-6 item text">
-                    <h3>Sobre Nosotros</h3>
-                    <p>Praesent sed lobortis mi. Suspendisse vel placerat ligula. Vivamus ac sem lacus. Ut vehicula rhoncus elementum. Etiam quis tristique lectus. Aliquam in arcu eget velit pulvinar dictum vel in justo.</p>
+                    <h3>Sobre Anirok</h3>
+                    <p>Tienda online de mangas y productos de cultura pop. Las consultas enviadas desde Contacto quedan registradas para su seguimiento desde el sistema de administración.</p>
                 </div>
-                <div class="col item social"><a href="#"><i class="fa-brands fa-instagram"></i></a><a href="#"><i class="fa-brands fa-facebook"></i></a><a href="#"><i class="fa-regular fa-envelope"></i></a></div>
             </div>
            
         </div>
@@ -104,6 +100,8 @@
                 var notice = document.querySelector('.cart-ajax-notice');
                 if (!notice) { notice = document.createElement('div'); notice.className = 'cart-ajax-notice'; document.body.appendChild(notice); }
                 notice.className = 'cart-ajax-notice ' + (ok ? 'is-success' : 'is-error');
+                notice.setAttribute('role', ok ? 'status' : 'alert');
+                notice.setAttribute('aria-live', 'polite');
                 notice.innerHTML = '<i class="fa-solid ' + (ok ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i><span>' + message + '</span>' + (ok ? '<a href="/Carrito">Ver carrito</a>' : '');
                 window.clearTimeout(notice._timer); notice._timer = window.setTimeout(function () { notice.classList.remove('is-visible'); }, 4500); notice.classList.add('is-visible');
             }

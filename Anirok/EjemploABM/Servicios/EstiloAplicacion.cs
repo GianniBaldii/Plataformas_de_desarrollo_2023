@@ -22,6 +22,29 @@ namespace EjemploABM.Servicios
             AplicarAControles(formulario.Controls);
         }
 
+        public static void PrepararModal(Form formulario, string titulo)
+        {
+            Aplicar(formulario);
+            formulario.Text = titulo;
+            formulario.StartPosition = FormStartPosition.CenterParent;
+            formulario.FormBorderStyle = FormBorderStyle.FixedDialog;
+            formulario.MaximizeBox = false;
+            formulario.MinimizeBox = false;
+            formulario.ShowInTaskbar = false;
+            OcultarChromeInterno(formulario.Controls);
+        }
+
+        private static void OcultarChromeInterno(Control.ControlCollection controles)
+        {
+            foreach (Control control in controles)
+            {
+                if (control.Name == "btnCerrarVentana" || control.Name == "btnMinimizar")
+                    control.Visible = false;
+                if (control.HasChildren)
+                    OcultarChromeInterno(control.Controls);
+            }
+        }
+
         public static void AplicarAControl(Control control)
         {
             control.Font = new Font("Segoe UI", 9F, FontStyle.Regular);

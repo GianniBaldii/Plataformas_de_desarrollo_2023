@@ -22,6 +22,7 @@ namespace EjemploABM.ControlesDeUsuario
         public FormSubcategorias()
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Subcategoría");
 
             combo_tipo.Items.Clear();
 
@@ -38,6 +39,7 @@ namespace EjemploABM.ControlesDeUsuario
         public FormSubcategorias(Subcategoria sub)
         {
             InitializeComponent();
+            EstiloAplicacion.PrepararModal(this, "Anirok - Subcategoría");
 
             id_editar = sub.Id;
 

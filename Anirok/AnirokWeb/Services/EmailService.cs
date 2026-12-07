@@ -20,26 +20,37 @@ namespace AnirokWeb.Services
             var connectionString = AnirokWeb.Models.AnirokDbContext.ResolveConnectionString();
             var id = Registrar(connectionString, "Compra", destinatario, asunto, cuerpo, nombreAdjunto, adjunto);
             try { EnviarInterno(destinatario, asunto, cuerpo, nombreAdjunto, adjunto); Marcar(connectionString, id, "Enviado", null); }
-            catch (Exception ex) { Marcar(connectionString, id, "Fallido", ex.Message); throw; }
+            catch (Exception ex) { Marcar(connectionString, id, "Fallido", ObtenerDetalle(ex)); throw; }
         }
 
         private static void EnviarInterno(string destinatario, string asunto, string cuerpo, string nombreAdjunto, byte[] adjunto)
         {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var host = GetSetting("ANIROK_SMTP_HOST");
             var user = GetSetting("ANIROK_SMTP_USER");
-            var password = GetSetting("ANIROK_SMTP_PASSWORD");
+            var password = (GetSetting("ANIROK_SMTP_PASSWORD") ?? string.Empty).Replace(" ", string.Empty);
             var from = GetSetting("ANIROK_SMTP_FROM") ?? user;
             var port = 587;
             int.TryParse(GetSetting("ANIROK_SMTP_PORT"), out port);
             if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(from)) throw new InvalidOperationException("SMTP no está configurado.");
-            using (var message = new MailMessage(from, destinatario, asunto, cuerpo))
-            using (var stream = new MemoryStream(adjunto ?? new byte[0]))
+            try
             {
-                message.Attachments.Add(new Attachment(stream, nombreAdjunto, "application/pdf"));
-                using (var client = new SmtpClient(host, port))
+                using (var message = new MailMessage(from, destinatario, asunto, cuerpo))
+                using (var stream = new MemoryStream(adjunto ?? new byte[0]))
                 {
-                    client.EnableSsl = true; client.Credentials = new NetworkCredential(user, password); client.Send(message);
+                    message.Attachments.Add(new Attachment(stream, nombreAdjunto, "application/pdf"));
+                    using (var client = new SmtpClient(host, port))
+                    {
+                        client.EnableSsl = true; client.Timeout = 20000; client.Credentials = new NetworkCredential(user, password); client.Send(message);
+                    }
                 }
+            }
+            catch (SmtpException ex)
+            {
+                var detalle = ObtenerDetalle(ex);
+                if (detalle.IndexOf("net_io_connectionclosed", StringComparison.OrdinalIgnoreCase) >= 0 || detalle.IndexOf("transporte", StringComparison.OrdinalIgnoreCase) >= 0)
+                    throw new InvalidOperationException("Gmail cerró la conexión SMTP. Verificá la contraseña de aplicación de 16 caracteres configurada en ANIROK_SMTP_PASSWORD.", ex);
+                throw;
             }
         }
 
@@ -69,6 +80,11 @@ namespace AnirokWeb.Services
                 }
             }
             return null;
+        }
+        private static string ObtenerDetalle(Exception ex)
+        {
+            var baseException = ex.GetBaseException();
+            return baseException == null ? ex.Message : baseException.Message;
         }
     }
 }

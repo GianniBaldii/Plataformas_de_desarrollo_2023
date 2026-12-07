@@ -17,10 +17,13 @@ namespace EjemploABM
     {
         string situacion;
         int id_editar;
+        private CheckBox chkUsaTalle;
+        private CheckBox chkUsaSubcategoria;
 
         public FormCategorias()
         {
             InitializeComponent();
+            PrepararConfiguracionCatalogo();
 
             combo_tipo.Items.Clear();
 
@@ -35,6 +38,7 @@ namespace EjemploABM
         public FormCategorias(Categoria cat)
         {
             InitializeComponent();
+            PrepararConfiguracionCatalogo();
 
             id_editar = cat.Id;
 
@@ -53,6 +57,8 @@ namespace EjemploABM
             {
                 combo_tipo.SelectedIndex = 1;
             }
+            chkUsaTalle.Checked = cat.UsaTalle;
+            chkUsaSubcategoria.Checked = cat.UsaSubcategoria;
 
             situacion = "edicion";
 
@@ -95,7 +101,7 @@ namespace EjemploABM
                 tipo = "Desactivada";
             }
 
-            Categoria cat = new Categoria(0, txt_nombre.Text, tipo.ToString());
+            Categoria cat = new Categoria(0, txt_nombre.Text, tipo.ToString()) { UsaTalle = chkUsaTalle.Checked, UsaSubcategoria = chkUsaSubcategoria.Checked };
 
             EjecutarOperacion(() => Categoria_Controller.crearCategoria(cat), "crear la categoría");
         }
@@ -118,7 +124,7 @@ namespace EjemploABM
                 tipo = "Desactivada";
             }
 
-            Categoria cat = new Categoria(id_editar, txt_nombre.Text, tipo.ToString());
+            Categoria cat = new Categoria(id_editar, txt_nombre.Text, tipo.ToString()) { UsaTalle = chkUsaTalle.Checked, UsaSubcategoria = chkUsaSubcategoria.Checked };
 
             EjecutarOperacion(() => Categoria_Controller.editarCategoria(cat), "editar la categoría");
         }
@@ -136,6 +142,16 @@ namespace EjemploABM
                 return false;
             }
             return true;
+        }
+
+        private void PrepararConfiguracionCatalogo()
+        {
+            chkUsaTalle = new CheckBox { Text = "Esta categoría usa talles", AutoSize = true, Location = new Point(279, 235) };
+            chkUsaSubcategoria = new CheckBox { Text = "Esta categoría usa subcategorías", AutoSize = true, Location = new Point(279, 250), Checked = true };
+            Controls.Add(chkUsaTalle);
+            Controls.Add(chkUsaSubcategoria);
+            // Dejar espacio para las dos reglas de catálogo sin tapar el botón de guardado.
+            btn_crear.Location = new Point(244, 275);
         }
 
         private void EjecutarOperacion(Func<bool> operacion, string accion)

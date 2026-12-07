@@ -28,9 +28,9 @@ namespace EjemploABM.Controladores
             cmd.Parameters.AddWithValue("@codigo", prod.codigo);
             cmd.Parameters.AddWithValue("@img", prod.Img);
             cmd.Parameters.AddWithValue("@proovedor", prod.Proveedor);
-            cmd.Parameters.AddWithValue("@subcategoria_id", prod.SubcategoriaId);
+            cmd.Parameters.AddWithValue("@subcategoria_id", prod.SubcategoriaId > 0 ? (object)prod.SubcategoriaId : DBNull.Value);
             cmd.Parameters.AddWithValue("@categoria_id", prod.CategoriaId);
-            cmd.Parameters.AddWithValue("@talle", prod.Talle);
+            cmd.Parameters.AddWithValue("@talle", string.IsNullOrWhiteSpace(prod.Talle) || prod.Talle == "No aplica" || prod.Talle == "No tiene" ? (object)DBNull.Value : prod.Talle);
             cmd.Parameters.AddWithValue("@stock", prod.Stock);
 
 
@@ -214,10 +214,10 @@ namespace EjemploABM.Controladores
             cmd.Parameters.AddWithValue("@codigo", prod.codigo);
             cmd.Parameters.AddWithValue("@stock", prod.Stock);
             cmd.Parameters.AddWithValue("@img", prod.Img);
-            cmd.Parameters.AddWithValue("@talle", prod.Talle);
+            cmd.Parameters.AddWithValue("@talle", string.IsNullOrWhiteSpace(prod.Talle) || prod.Talle == "No aplica" || prod.Talle == "No tiene" ? (object)DBNull.Value : prod.Talle);
             cmd.Parameters.AddWithValue("@proovedor", prod.Proveedor);
             cmd.Parameters.AddWithValue("@categoria_id", prod.CategoriaId);
-            cmd.Parameters.AddWithValue("@subcategoria_id", prod.SubcategoriaId);
+            cmd.Parameters.AddWithValue("@subcategoria_id", prod.SubcategoriaId > 0 ? (object)prod.SubcategoriaId : DBNull.Value);
             ;
 
 

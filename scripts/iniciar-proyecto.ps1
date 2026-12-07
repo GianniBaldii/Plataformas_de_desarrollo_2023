@@ -57,7 +57,10 @@ Write-Host 'SQL Server está listo en localhost:1433.' -ForegroundColor Green
 docker compose ps
 
 # Respeta una conexión personalizada. El valor predeterminado es para Docker local.
-if ([string]::IsNullOrWhiteSpace($env:ANIROK_DB_CONNECTION)) {
+if ([string]::IsNullOrWhiteSpace($env:ANIROK_DB_CONNECTION) -or
+    $env:ANIROK_DB_CONNECTION -notmatch '(?i)(Database|Initial Catalog)=anirok2' -or
+    $env:ANIROK_DB_CONNECTION -notmatch '(?i)(User Id|UID)=sa' -or
+    $env:ANIROK_DB_CONNECTION -notmatch '(?i)Password=Anirok_dev_2026!') {
     $env:ANIROK_DB_CONNECTION = 'Server=localhost,1433;Database=anirok2;User Id=sa;Password=Anirok_dev_2026!;TrustServerCertificate=True'
 }
 
@@ -68,8 +71,8 @@ if (-not (Test-Path $devenv)) {
 }
 
 Write-Host 'Abriendo Visual Studio...' -ForegroundColor Cyan
-Start-Process -FilePath $devenv -ArgumentList "`"$solution`"" -Verb RunAs
+Start-Process -FilePath $devenv -ArgumentList "`"$solution`""
 Write-Host ''
-Write-Host 'En Visual Studio: seleccioná AnirokWeb/IIS Express y presioná Ctrl+F5.' -ForegroundColor Yellow
+Write-Host 'En Visual Studio: seleccioná AnirokWeb/IIS Express y presioná Ctrl+F5 para la Web.' -ForegroundColor Yellow
+Write-Host 'Para Desktop: seleccioná EjemploABM como proyecto de inicio y presioná F5.' -ForegroundColor Yellow
 Write-Host 'Web: http://localhost:64726/' -ForegroundColor Yellow
-Write-Host 'Desktop: ejecutá EjemploABM desde la misma solución.' -ForegroundColor Yellow

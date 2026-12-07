@@ -20,10 +20,33 @@ namespace EjemploABM.ControlesDeUsuario
         public Categorias_UC()
         {
             InitializeComponent();
+            PrepararColumnasConfiguracion();
             ListadoVisual.Aplicar(this, guna2DataGridView1, "CATEGORÍAS", "Organización del catálogo por familias de productos", btn_add_cat, lblPaginaActual, btn_anterior, btn_siguiente, label1);
             ListadoVisual.AplicarAcciones(guna2DataGridView1);
             txtBuscar.PlaceholderText = "Buscar categoría..."; txtBuscar.Location = new System.Drawing.Point(24, 84); txtBuscar.Size = new System.Drawing.Size(300, 30); txtBuscar.TextChanged += (s,e) => { paginaActual = 1; ActualizarVista(); }; Controls.Add(txtBuscar); EstiloAplicacion.AplicarAControl(txtBuscar);
             CargarCategorias();
+        }
+
+        private void PrepararColumnasConfiguracion()
+        {
+            if (!guna2DataGridView1.Columns.Contains("UsaTalle"))
+            {
+                guna2DataGridView1.Columns.Insert(3, new DataGridViewTextBoxColumn
+                {
+                    Name = "UsaTalle",
+                    HeaderText = "Usa talle",
+                    SortMode = DataGridViewColumnSortMode.Automatic
+                });
+            }
+            if (!guna2DataGridView1.Columns.Contains("UsaSubcategoria"))
+            {
+                guna2DataGridView1.Columns.Insert(4, new DataGridViewTextBoxColumn
+                {
+                    Name = "UsaSubcategoria",
+                    HeaderText = "Usa subcategoría",
+                    SortMode = DataGridViewColumnSortMode.Automatic
+                });
+            }
         }
 
         private void CargarCategorias()
@@ -47,8 +70,10 @@ namespace EjemploABM.ControlesDeUsuario
                 guna2DataGridView1.Rows[rowIndex].Cells[0].Value = filtradas[i].Id.ToString();
                 guna2DataGridView1.Rows[rowIndex].Cells[1].Value = filtradas[i].Nombre.ToString();
                 guna2DataGridView1.Rows[rowIndex].Cells[2].Value = filtradas[i].IsActive.ToString();
-                guna2DataGridView1.Rows[rowIndex].Cells[3].Value = "Editar";
-                guna2DataGridView1.Rows[rowIndex].Cells[4].Value = "Eliminar";
+                guna2DataGridView1.Rows[rowIndex].Cells[3].Value = filtradas[i].UsaTalle ? "Sí" : "No";
+                guna2DataGridView1.Rows[rowIndex].Cells[4].Value = filtradas[i].UsaSubcategoria ? "Sí" : "No";
+                guna2DataGridView1.Rows[rowIndex].Cells[5].Value = "Editar";
+                guna2DataGridView1.Rows[rowIndex].Cells[6].Value = "Eliminar";
             }
 
             int totalDePaginasFiltradas = CalcularTotalDePaginasFiltradas(); // Reemplaza con tu lógica para calcular el total de páginas filtradas

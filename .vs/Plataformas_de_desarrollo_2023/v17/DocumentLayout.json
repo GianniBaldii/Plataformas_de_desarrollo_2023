@@ -32,7 +32,7 @@
               "RelativeDocumentMoniker": ".env.local.example",
               "ToolTip": "C:\\proyectos\\Plataformas_de_desarrollo_2023\\.env.local.example",
               "RelativeToolTip": ".env.local.example",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
               "WhenOpened": "2026-11-03T01:54:25.691Z",
               "EditorCaption": ""
@@ -47,8 +47,7 @@
               "RelativeToolTip": "Anirok\\EjemploABM\\Controladores\\EmailEnvio_Controller.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-03T00:18:54.87Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-03T00:18:54.87Z"
             },
             {
               "$type": "Document",

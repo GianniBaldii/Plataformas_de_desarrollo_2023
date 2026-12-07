@@ -72,7 +72,7 @@
             // 
             this.lbl_descripcion.AutoSize = true;
             this.lbl_descripcion.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lbl_descripcion.Location = new System.Drawing.Point(20, 153);
+            this.lbl_descripcion.Location = new System.Drawing.Point(20, 143);
             this.lbl_descripcion.Name = "lbl_descripcion";
             this.lbl_descripcion.Size = new System.Drawing.Size(116, 20);
             this.lbl_descripcion.TabIndex = 5;
@@ -82,7 +82,7 @@
             // 
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold);
-            this.label3.Location = new System.Drawing.Point(60, 210);
+            this.label3.Location = new System.Drawing.Point(58, 314);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(69, 20);
             this.label3.TabIndex = 6;
@@ -92,7 +92,7 @@
             // 
             this.label4.AutoSize = true;
             this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold);
-            this.label4.Location = new System.Drawing.Point(65, 321);
+            this.label4.Location = new System.Drawing.Point(65, 258);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(62, 20);
             this.label4.TabIndex = 7;
@@ -102,7 +102,7 @@
             // 
             this.label5.AutoSize = true;
             this.label5.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold);
-            this.label5.Location = new System.Drawing.Point(60, 267);
+            this.label5.Location = new System.Drawing.Point(60, 204);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(73, 20);
             this.label5.TabIndex = 8;
@@ -120,7 +120,7 @@
             this.comboBoxTalle.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.comboBoxTalle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
             this.comboBoxTalle.ItemHeight = 30;
-            this.comboBoxTalle.Location = new System.Drawing.Point(492, 144);
+            this.comboBoxTalle.Location = new System.Drawing.Point(492, 246);
             this.comboBoxTalle.Name = "comboBoxTalle";
             this.comboBoxTalle.Size = new System.Drawing.Size(176, 36);
             this.comboBoxTalle.TabIndex = 11;
@@ -129,17 +129,17 @@
             // 
             this.label6.AutoSize = true;
             this.label6.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold);
-            this.label6.Location = new System.Drawing.Point(420, 153);
+            this.label6.Location = new System.Drawing.Point(420, 255);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(56, 20);
             this.label6.TabIndex = 12;
-            this.label6.Text = "Talle:";
+            this.label6.Text = "Variante / talle:";
             // 
             // lbl_proveedor
             // 
             this.lbl_proveedor.AutoSize = true;
             this.lbl_proveedor.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lbl_proveedor.Location = new System.Drawing.Point(379, 209);
+            this.lbl_proveedor.Location = new System.Drawing.Point(379, 309);
             this.lbl_proveedor.Name = "lbl_proveedor";
             this.lbl_proveedor.Size = new System.Drawing.Size(100, 20);
             this.lbl_proveedor.TabIndex = 15;
@@ -149,7 +149,7 @@
             // 
             this.label8.AutoSize = true;
             this.label8.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold);
-            this.label8.Location = new System.Drawing.Point(385, 265);
+            this.label8.Location = new System.Drawing.Point(385, 153);
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(96, 20);
             this.label8.TabIndex = 16;
@@ -159,7 +159,7 @@
             // 
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold);
-            this.label1.Location = new System.Drawing.Point(352, 317);
+            this.label1.Location = new System.Drawing.Point(352, 207);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(125, 20);
             this.label1.TabIndex = 18;
@@ -190,9 +190,9 @@
             this.guna2PictureBox1.Cursor = System.Windows.Forms.Cursors.No;
             this.guna2PictureBox1.FillColor = System.Drawing.Color.WhiteSmoke;
             this.guna2PictureBox1.ImageRotate = 0F;
-            this.guna2PictureBox1.Location = new System.Drawing.Point(684, 90);
+            this.guna2PictureBox1.Location = new System.Drawing.Point(820, 98);
             this.guna2PictureBox1.Name = "guna2PictureBox1";
-            this.guna2PictureBox1.Size = new System.Drawing.Size(300, 250);
+            this.guna2PictureBox1.Size = new System.Drawing.Size(160, 250);
             this.guna2PictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             this.guna2PictureBox1.TabIndex = 48;
             this.guna2PictureBox1.TabStop = false;
@@ -258,7 +258,7 @@
             this.txt_descripcion.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.txt_descripcion.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.txt_descripcion.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
-            this.txt_descripcion.Location = new System.Drawing.Point(146, 148);
+            this.txt_descripcion.Location = new System.Drawing.Point(146, 138);
             this.txt_descripcion.Margin = new System.Windows.Forms.Padding(5, 6, 5, 6);
             this.txt_descripcion.Name = "txt_descripcion";
             this.txt_descripcion.PasswordChar = '\0';
@@ -280,7 +280,7 @@
             this.txt_precio.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.txt_precio.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.txt_precio.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
-            this.txt_precio.Location = new System.Drawing.Point(146, 205);
+            this.txt_precio.Location = new System.Drawing.Point(146, 309);
             this.txt_precio.Margin = new System.Windows.Forms.Padding(5, 6, 5, 6);
             this.txt_precio.Name = "txt_precio";
             this.txt_precio.PasswordChar = '\0';
@@ -302,7 +302,7 @@
             this.txt_codigo.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.txt_codigo.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.txt_codigo.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
-            this.txt_codigo.Location = new System.Drawing.Point(146, 262);
+            this.txt_codigo.Location = new System.Drawing.Point(146, 199);
             this.txt_codigo.Margin = new System.Windows.Forms.Padding(5, 6, 5, 6);
             this.txt_codigo.Name = "txt_codigo";
             this.txt_codigo.PasswordChar = '\0';
@@ -318,7 +318,7 @@
             this.txt_cantidad.BorderRadius = 5;
             this.txt_cantidad.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.txt_cantidad.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.txt_cantidad.Location = new System.Drawing.Point(146, 311);
+            this.txt_cantidad.Location = new System.Drawing.Point(146, 248);
             this.txt_cantidad.Margin = new System.Windows.Forms.Padding(4);
             this.txt_cantidad.Name = "txt_cantidad";
             this.txt_cantidad.Size = new System.Drawing.Size(176, 30);
@@ -339,7 +339,7 @@
             this.txt_proveedor.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.txt_proveedor.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.txt_proveedor.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
-            this.txt_proveedor.Location = new System.Drawing.Point(492, 205);
+            this.txt_proveedor.Location = new System.Drawing.Point(492, 300);
             this.txt_proveedor.Margin = new System.Windows.Forms.Padding(5, 6, 5, 6);
             this.txt_proveedor.Name = "txt_proveedor";
             this.txt_proveedor.PasswordChar = '\0';
@@ -360,7 +360,7 @@
             this.comboBoxCat.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.comboBoxCat.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
             this.comboBoxCat.ItemHeight = 30;
-            this.comboBoxCat.Location = new System.Drawing.Point(493, 258);
+            this.comboBoxCat.Location = new System.Drawing.Point(493, 146);
             this.comboBoxCat.Name = "comboBoxCat";
             this.comboBoxCat.Size = new System.Drawing.Size(176, 36);
             this.comboBoxCat.TabIndex = 57;
@@ -377,7 +377,7 @@
             this.comboBoxSub.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.comboBoxSub.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
             this.comboBoxSub.ItemHeight = 30;
-            this.comboBoxSub.Location = new System.Drawing.Point(493, 308);
+            this.comboBoxSub.Location = new System.Drawing.Point(493, 200);
             this.comboBoxSub.Name = "comboBoxSub";
             this.comboBoxSub.Size = new System.Drawing.Size(176, 36);
             this.comboBoxSub.TabIndex = 58;

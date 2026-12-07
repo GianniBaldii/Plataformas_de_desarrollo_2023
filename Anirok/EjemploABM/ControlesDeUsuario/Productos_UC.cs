@@ -39,33 +39,8 @@ namespace EjemploABM.ControlesDeUsuario
 
         private void FiltrarProductosPorNombre(string nombre)
         {
-            if (productos != null)
-            {
-                List<Producto> productosFiltrados = productos
-                    .Where(prod => prod.Nombre.ToLower().Contains(nombre.ToLower()))
-                    .ToList();
-
-                int totalDePaginasFiltradas = (int)Math.Ceiling((double)productosFiltrados.Count / elementosPorPagina);
-                int inicio = (paginaActual - 1) * elementosPorPagina;
-                int fin = Math.Min(inicio + elementosPorPagina, productosFiltrados.Count);
-
-                guna2DataGridView1.Rows.Clear();
-
-                for (int i = inicio; i < fin; i++)
-                {
-                    Producto prod = productosFiltrados[i];
-                    int rowIndex = guna2DataGridView1.Rows.Add();
-
-                    guna2DataGridView1.Rows[rowIndex].Cells[0].Value = prod.Id.ToString();
-                    guna2DataGridView1.Rows[rowIndex].Cells[1].Value = prod.Nombre.ToString();
-                    guna2DataGridView1.Rows[rowIndex].Cells[2].Value = prod.Precio.ToString("C0");
-
-
-                    CompletarColumnasInformativas(guna2DataGridView1.Rows[rowIndex], prod);
-                }
-
-                lblPaginaActual.Text = totalDePaginasFiltradas == 0 ? "Sin resultados" : $"Página {paginaActual} de {totalDePaginasFiltradas}";
-            }
+            paginaActual = 1;
+            RenderizarProductos();
         }
 
         private void cargarProductos()
@@ -74,15 +49,32 @@ namespace EjemploABM.ControlesDeUsuario
             foreach (var categoria in Categoria_Controller.ObtenerCategorias()) nombresCategorias[categoria.Id] = categoria.Nombre;
             productos = Producto_Controller.obtenerProductos();
 
-            totalDePaginas = (int)Math.Ceiling((double)productos.Count / elementosPorPagina);
+            RenderizarProductos();
+        }
+
+        private List<Producto> ObtenerProductosFiltrados()
+        {
+            string filtro = (txtBusqueda.Text ?? string.Empty).Trim();
+            return string.IsNullOrWhiteSpace(filtro)
+                ? productos
+                : productos.Where(prod => !string.IsNullOrWhiteSpace(prod.Nombre)
+                    && prod.Nombre.IndexOf(filtro, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+        }
+
+        private void RenderizarProductos()
+        {
+            if (productos == null) return;
+            List<Producto> productosFiltrados = ObtenerProductosFiltrados();
+            totalDePaginas = Math.Max(1, (int)Math.Ceiling((double)productosFiltrados.Count / elementosPorPagina));
+            if (paginaActual > totalDePaginas) paginaActual = totalDePaginas;
             int inicio = (paginaActual - 1) * elementosPorPagina;
-            int fin = Math.Min(inicio + elementosPorPagina, productos.Count);
+            int fin = Math.Min(inicio + elementosPorPagina, productosFiltrados.Count);
 
             guna2DataGridView1.Rows.Clear();
 
             for (int i = inicio; i < fin; i++)
             {
-                Producto prod = productos[i];
+                Producto prod = productosFiltrados[i];
                 int rowIndex = guna2DataGridView1.Rows.Add();
 
                 guna2DataGridView1.Rows[rowIndex].Cells[0].Value = prod.Id.ToString();
@@ -93,7 +85,7 @@ namespace EjemploABM.ControlesDeUsuario
                 CompletarColumnasInformativas(guna2DataGridView1.Rows[rowIndex], prod);
             }
 
-            lblPaginaActual.Text = totalDePaginas == 0 ? "Sin productos" : $"Página {paginaActual} de {totalDePaginas}";
+            lblPaginaActual.Text = productosFiltrados.Count == 0 ? "Sin resultados" : $"Página {paginaActual} de {totalDePaginas}";
         }
 
         private void AgregarColumnasInformativas()
@@ -131,7 +123,7 @@ namespace EjemploABM.ControlesDeUsuario
 
         private void btn_siguiente_Click(object sender, EventArgs e)
         {
-            if ((paginaActual * elementosPorPagina) < productos.Count)
+            if (paginaActual < totalDePaginas)
             {
                 paginaActual++;
                 cargarProductos();

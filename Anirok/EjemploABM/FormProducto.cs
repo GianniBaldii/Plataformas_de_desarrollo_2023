@@ -16,6 +16,7 @@ using System.Windows.Forms;
 using System.Xml.Linq;
 using static System.Resources.ResXFileRef;
 using EjemploABM.Servicios;
+using Guna.UI2.WinForms;
 
 namespace EjemploABM
 {
@@ -28,21 +29,18 @@ namespace EjemploABM
         string nombrefoto;
         string rutaImagenSeleccionada;
         string imagenAnterior;
+        private Guna2ComboBox comboBoxProveedor;
+        private List<Proveedor> proveedoresDisponibles = new List<Proveedor>();
 
         public FormProducto()
         {
             InitializeComponent();
             PrepararPresentacion();
 
-            comboBoxTalle.Items.Clear();
-
-            comboBoxTalle.Items.Add("S");
-            comboBoxTalle.Items.Add("M");
-            comboBoxTalle.Items.Add("L");
-            comboBoxTalle.Items.Add("XL");
-            comboBoxTalle.Items.Add("No tiene");
-            CargarCategoriasEnComboBoxCrear();
+            ConfigurarTalles();
             comboBoxCat.SelectedIndexChanged += ComboBoxCat_SelectedIndexChanged;
+            CargarCategoriasEnComboBoxCrear();
+            ComboBoxCat_SelectedIndexChanged(comboBoxCat, EventArgs.Empty);
             situacion = "creacion";
             guna2PictureBox1.Image = ImagenProductoService.Cargar(null);
         }
@@ -67,23 +65,18 @@ namespace EjemploABM
             ayudaPrecio.SetToolTip(txt_precio, "El precio se actualiza desde el módulo Precios y costos.");
             txt_codigo.Text = prod.codigo;
             txt_cantidad.Text = prod.Stock.ToString();
-            txt_proveedor.Text = prod.Proveedor;
+            comboBoxProveedor.SelectedValue = proveedoresDisponibles
+                .FirstOrDefault(p => string.Equals(p.Nombre, prod.Proveedor, StringComparison.OrdinalIgnoreCase))?.Id ?? 0;
             nombrefoto = prod.Img;
             imagenAnterior = prod.Img;
 
             // Selecciona la categoría y subcategoría correspondientes en los ComboBox
-            comboBoxTalle.Items.Clear();
-
-            comboBoxTalle.Items.Add("S");
-            comboBoxTalle.Items.Add("M");
-            comboBoxTalle.Items.Add("L");
-            comboBoxTalle.Items.Add("XL");
-            comboBoxTalle.Items.Add("No tiene");
-            CargarCategoriasEnComboBoxCrear();
+            ConfigurarTalles(prod.Talle);
             comboBoxCat.SelectedIndexChanged += ComboBoxCat_SelectedIndexChanged;
+            CargarCategoriasEnComboBoxCrear();
 
             comboBoxCat.SelectedValue = prod.CategoriaId;
-            comboBoxSub.SelectedValue = prod.SubcategoriaId;
+            if (prod.SubcategoriaId > 0) comboBoxSub.SelectedValue = prod.SubcategoriaId;
 
             // Selecciona el talle correspondiente en el ComboBox
             comboBoxTalle.SelectedItem = prod.Talle;
@@ -104,6 +97,68 @@ namespace EjemploABM
             AcceptButton = btn_confirmar;
             btn_confirmar.Text = "GUARDAR";
             guna2PictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
+            PrepararSelectorProveedor();
+        }
+
+        private void PrepararSelectorProveedor()
+        {
+            txt_proveedor.Visible = false;
+            comboBoxProveedor = new Guna2ComboBox
+            {
+                Name = "comboBoxProveedor",
+                Location = txt_proveedor.Location,
+                Size = new Size(230, 36),
+                BorderRadius = 5,
+                BorderColor = Color.Black,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                DrawMode = DrawMode.OwnerDrawFixed,
+                ItemHeight = 30,
+                Font = new Font("Segoe UI", 10F),
+                ForeColor = Color.FromArgb(68, 88, 112)
+            };
+            Controls.Add(comboBoxProveedor);
+            comboBoxProveedor.BringToFront();
+            CargarProveedores();
+        }
+
+        private void CargarProveedores()
+        {
+            proveedoresDisponibles = Proveedor_Controller.ObtenerTodos()
+                .Where(p => string.Equals(p.Estado, "Activa", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(p => p.Nombre)
+                .ToList();
+            proveedoresDisponibles.Insert(0, new Proveedor { Id = 0, Nombre = "Seleccionar proveedor", Estado = "Activa" });
+            comboBoxProveedor.DisplayMember = "Nombre";
+            comboBoxProveedor.ValueMember = "Id";
+            comboBoxProveedor.DataSource = proveedoresDisponibles;
+            comboBoxProveedor.SelectedIndex = 0;
+        }
+
+        private string ProveedorSeleccionado()
+        {
+            var proveedor = comboBoxProveedor.SelectedItem as Proveedor;
+            return proveedor == null || proveedor.Id == 0 ? string.Empty : proveedor.Nombre.Trim();
+        }
+
+        private void ConfigurarTalles(string talleActual = null)
+        {
+            comboBoxTalle.Items.Clear();
+            comboBoxTalle.Items.Add("No aplica");
+            comboBoxTalle.Items.Add("XS");
+            comboBoxTalle.Items.Add("S");
+            comboBoxTalle.Items.Add("M");
+            comboBoxTalle.Items.Add("L");
+            comboBoxTalle.Items.Add("XL");
+            comboBoxTalle.Items.Add("XXL");
+            if (!string.IsNullOrWhiteSpace(talleActual)
+                && !string.Equals(talleActual, "No tiene", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(talleActual, "No aplica", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!comboBoxTalle.Items.Contains(talleActual)) comboBoxTalle.Items.Add(talleActual);
+            }
+            comboBoxTalle.SelectedIndex = 0;
+            if (!string.IsNullOrWhiteSpace(talleActual))
+                comboBoxTalle.SelectedItem = talleActual;
         }
 
         // SOBRECARGAR EL CONSTRUCTOR PARA INICIAR EL FORM CON LA INFO CARGADA, PARA EDITAR
@@ -150,7 +205,10 @@ namespace EjemploABM
                 return;
             }
 
-            string talle = comboBoxTalle.SelectedItem?.ToString() ?? "No tiene";
+            var categoriaSeleccionada = comboBoxCat.SelectedItem as Categoria;
+            string talle = categoriaSeleccionada != null && categoriaSeleccionada.UsaTalle
+                ? comboBoxTalle.SelectedItem?.ToString()
+                : null;
 
             int catId;
             if (!int.TryParse(comboBoxCat.SelectedValue?.ToString(), out catId) || catId == 0)
@@ -159,10 +217,11 @@ namespace EjemploABM
                 return;
             }
 
-            int subId;
-            if (!int.TryParse(comboBoxSub.SelectedValue?.ToString(), out subId))
+            int subId = 0;
+            if (categoriaSeleccionada != null && categoriaSeleccionada.UsaSubcategoria
+                && !int.TryParse(comboBoxSub.SelectedValue?.ToString(), out subId))
             {
-                MessageBox.Show("ID subcategoría nulo debido a que no existen subcategorias de esa categoria", "Campos faltantes", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Seleccioná una subcategoría para la categoría elegida.", "Campos faltantes", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -185,7 +244,7 @@ namespace EjemploABM
                             imagenImportada = nuevoNombreFoto;
                         }
 
-                        Producto productoActualizado = new Producto(id_editar, txt_nombre.Text, txt_descripcion.Text, precio, txt_codigo.Text, nuevoNombreFoto, txt_proveedor.Text, subId, catId, talle, cantidad);
+                        Producto productoActualizado = new Producto(id_editar, txt_nombre.Text, txt_descripcion.Text, precio, txt_codigo.Text, nuevoNombreFoto, ProveedorSeleccionado(), subId, catId, talle, cantidad);
 
                         // Intentar actualizar el producto
                         if (Producto_Controller.editarProducto(productoActualizado))
@@ -219,7 +278,10 @@ namespace EjemploABM
                 return;
             }
 
-            string talle = comboBoxTalle.SelectedItem?.ToString() ?? "No tiene";
+            var categoriaSeleccionada = comboBoxCat.SelectedItem as Categoria;
+            string talle = categoriaSeleccionada != null && categoriaSeleccionada.UsaTalle
+                ? comboBoxTalle.SelectedItem?.ToString()
+                : null;
 
             int catId;
             if (!int.TryParse(comboBoxCat.SelectedValue?.ToString(), out catId) || catId == 0)
@@ -228,10 +290,11 @@ namespace EjemploABM
                 return;
             }
 
-            int subId;
-            if (!int.TryParse(comboBoxSub.SelectedValue?.ToString(), out subId))
+            int subId = 0;
+            if (categoriaSeleccionada != null && categoriaSeleccionada.UsaSubcategoria
+                && !int.TryParse(comboBoxSub.SelectedValue?.ToString(), out subId))
             {
-                MessageBox.Show("ID subcategoría nulo debido a que no existen subcategorias de esa categoria", "Campos faltantes", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Seleccioná una subcategoría para la categoría elegida.", "Campos faltantes", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -257,7 +320,7 @@ namespace EjemploABM
                         imagenImportada = nombrefoto;
 
                         // Intentar crear el producto
-                        if (Producto_Controller.crearProducto(new Producto(0, txt_nombre.Text, txt_descripcion.Text, precio, txt_codigo.Text, nombrefoto, txt_proveedor.Text, subId, catId, talle, cantidad)))
+                        if (Producto_Controller.crearProducto(new Producto(0, txt_nombre.Text, txt_descripcion.Text, precio, txt_codigo.Text, nombrefoto, ProveedorSeleccionado(), subId, catId, talle, cantidad)))
                         {
                             productoCreado = true;
                             this.DialogResult = DialogResult.OK;
@@ -286,17 +349,24 @@ namespace EjemploABM
             if (!ValidacionEntrada.Requerido(txt_descripcion.Text) || txt_descripcion.Text.Trim().Length > 500)
                 return MostrarValidacion("La descripción es obligatoria y no puede superar 500 caracteres.");
             decimal precio;
-            if (!ValidacionEntrada.DecimalPositivo(txt_precio.Text, out precio) || precio > 1000000000m)
-                return MostrarValidacion("Ingresá un precio mayor a cero.");
+            if (!decimal.TryParse(txt_precio.Text, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.CurrentCulture, out precio))
+                return MostrarValidacion("Ingresá un precio numérico válido.");
+            if (precio <= 0)
+                return MostrarValidacion("El precio debe ser mayor a cero.");
+            if (precio > 1000000000m)
+                return MostrarValidacion("El precio no puede superar $ 1.000.000.000.");
             if (!ValidacionEntrada.Requerido(txt_codigo.Text) || txt_codigo.Text.Trim().Length > 50)
                 return MostrarValidacion("Ingresá un código de producto válido.");
             int stock;
             if (!ValidacionEntrada.EnteroNoNegativo(txt_cantidad.Text, out stock))
                 return MostrarValidacion("El stock debe ser un número entero igual o mayor a cero.");
-            if (!ValidacionEntrada.Requerido(txt_proveedor.Text) || txt_proveedor.Text.Trim().Length > 100)
-                return MostrarValidacion("Ingresá un proveedor válido.");
-            if (comboBoxCat.SelectedItem == null || comboBoxSub.SelectedItem == null || comboBoxTalle.SelectedItem == null)
-                return MostrarValidacion("Seleccioná categoría, subcategoría y talle.");
+            if (comboBoxProveedor == null || string.IsNullOrWhiteSpace(ProveedorSeleccionado()))
+                return MostrarValidacion("Seleccioná un proveedor.");
+            var categoria = comboBoxCat.SelectedItem as Categoria;
+            if (categoria == null)
+                return MostrarValidacion("Seleccioná una categoría.");
+            if (categoria.UsaSubcategoria && comboBoxSub.SelectedItem == null)
+                return MostrarValidacion("Seleccioná una subcategoría para la categoría elegida.");
             return true;
         }
 
@@ -332,15 +402,19 @@ namespace EjemploABM
 
         private void ComboBoxCat_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (comboBoxCat.SelectedIndex != -1)
+            var categoria = comboBoxCat.SelectedItem as Categoria;
+            if (categoria != null)
             {
-                int categoriaId = (int)comboBoxCat.SelectedValue; // Obtenemos el Id de la categoría seleccionada
-                CargarSubcategoriasEnComboBoxCrear(categoriaId);
-                comboBoxSub.Visible = true;
+                label1.Visible = comboBoxSub.Visible = categoria.UsaSubcategoria;
+                label6.Visible = comboBoxTalle.Visible = categoria.UsaTalle;
+                if (categoria.UsaSubcategoria) CargarSubcategoriasEnComboBoxCrear(categoria.Id);
+                else comboBoxSub.DataSource = null;
+                if (!categoria.UsaTalle) ConfigurarTalles();
             }
             else
             {
-                comboBoxSub.Visible = false; // Ocultar el ComboBox de subcategorías si no hay categoría seleccionada
+                label1.Visible = comboBoxSub.Visible = false;
+                label6.Visible = comboBoxTalle.Visible = false;
             }
         }
 

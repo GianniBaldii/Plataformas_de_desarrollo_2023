@@ -17,15 +17,14 @@ namespace EjemploABM.Controladores
         {
             //Darlo de alta en la BBDD
 
-            string query = "insert into dbo.categoria values" +
-               "(@id, " +
-               "@nombre, " +
-               "@esta_activo)";
+            string query = "insert into dbo.categoria (id,nombre,esta_activo,usa_talle,usa_subcategoria) values (@id,@nombre,@esta_activo,@usa_talle,@usa_subcategoria)";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
             cmd.Parameters.AddWithValue("@id", obtenerMaxId() + 1);
             cmd.Parameters.AddWithValue("@nombre", cat.Nombre);
             cmd.Parameters.AddWithValue("@esta_activo", cat.IsActive);
+            cmd.Parameters.AddWithValue("@usa_talle", cat.UsaTalle);
+            cmd.Parameters.AddWithValue("@usa_subcategoria", cat.UsaSubcategoria);
 
 
 
@@ -78,7 +77,7 @@ namespace EjemploABM.Controladores
         public static List<Categoria> obtenerCategorias()
         {
             List<Categoria> list = new List<Categoria>();
-            string query = "select * from dbo.categoria;";
+            string query = "select id,nombre,esta_activo,usa_talle,usa_subcategoria from dbo.categoria;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
 
@@ -89,7 +88,10 @@ namespace EjemploABM.Controladores
 
                 while (reader.Read())
                 {
-                    list.Add(new Categoria(reader.GetInt32(0), reader.GetString(1), reader.GetString(2)));
+                    var cat = new Categoria(reader.GetInt32(0), reader.GetString(1), reader.GetString(2));
+                    cat.UsaTalle = !reader.IsDBNull(3) && reader.GetBoolean(3);
+                    cat.UsaSubcategoria = reader.IsDBNull(4) || reader.GetBoolean(4);
+                    list.Add(cat);
 
                     Trace.WriteLine("Categoria encontrada, nombre: " + reader.GetString(1));
                 }
@@ -112,7 +114,7 @@ namespace EjemploABM.Controladores
         public static Categoria obtenerPorId(int id)
         {
             Categoria cat = new Categoria();
-            string query = "select * from dbo.categoria where id = @id;";
+            string query = "select id,nombre,esta_activo,usa_talle,usa_subcategoria from dbo.categoria where id = @id;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
             cmd.Parameters.AddWithValue("@id", id);
@@ -125,6 +127,8 @@ namespace EjemploABM.Controladores
                 while (reader.Read())
                 {
                     cat = new Categoria(reader.GetInt32(0), reader.GetString(1), reader.GetString(2));
+                    cat.UsaTalle = !reader.IsDBNull(3) && reader.GetBoolean(3);
+                    cat.UsaSubcategoria = reader.IsDBNull(4) || reader.GetBoolean(4);
                     Trace.WriteLine("Cat encontrada, nombre: " + reader.GetString(1));
                 }
 
@@ -150,12 +154,15 @@ namespace EjemploABM.Controladores
             string query = "UPDATE dbo.categoria SET " +
                 "nombre = @nombre, " +
                 "esta_activo = @esta_activo " +
+                ", usa_talle = @usa_talle, usa_subcategoria = @usa_subcategoria " +
                 "WHERE id = @id;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
             cmd.Parameters.AddWithValue("@id", cat.Id);
             cmd.Parameters.AddWithValue("@nombre", cat.Nombre);
             cmd.Parameters.AddWithValue("@esta_activo", cat.IsActive);
+            cmd.Parameters.AddWithValue("@usa_talle", cat.UsaTalle);
+            cmd.Parameters.AddWithValue("@usa_subcategoria", cat.UsaSubcategoria);
 
 
             try
@@ -199,7 +206,7 @@ namespace EjemploABM.Controladores
         public static List<Categoria> ObtenerCategorias()
         {
             List<Categoria> listaCategorias = new List<Categoria>();
-            string query = "SELECT * FROM dbo.categoria;";
+            string query = "SELECT id,nombre,esta_activo,usa_talle,usa_subcategoria FROM dbo.categoria;";
 
             using (SqlCommand cmd = new SqlCommand(query, DB_Controller.connection))
             {
@@ -211,6 +218,8 @@ namespace EjemploABM.Controladores
                     while (reader.Read())
                     {
                         Categoria categoria = new Categoria(reader.GetInt32(0), reader.GetString(1), reader.GetString(2));
+                        categoria.UsaTalle = !reader.IsDBNull(3) && reader.GetBoolean(3);
+                        categoria.UsaSubcategoria = reader.IsDBNull(4) || reader.GetBoolean(4);
                         listaCategorias.Add(categoria);
                     }
 
@@ -232,7 +241,7 @@ namespace EjemploABM.Controladores
         public static List<Categoria> ObtenerCategoriasActivas()
         {
             List<Categoria> listaCategorias = new List<Categoria>();
-            string query = "SELECT * FROM dbo.categoria WHERE esta_activo = 'Activa';";
+            string query = "SELECT id,nombre,esta_activo,usa_talle,usa_subcategoria FROM dbo.categoria WHERE esta_activo = 'Activa';";
 
 
             using (SqlCommand cmd = new SqlCommand(query, DB_Controller.connection))
@@ -245,6 +254,8 @@ namespace EjemploABM.Controladores
                     while (reader.Read())
                     {
                         Categoria categoria = new Categoria(reader.GetInt32(0), reader.GetString(1), reader.GetString(2));
+                        categoria.UsaTalle = !reader.IsDBNull(3) && reader.GetBoolean(3);
+                        categoria.UsaSubcategoria = reader.IsDBNull(4) || reader.GetBoolean(4);
                         listaCategorias.Add(categoria);
                     }
 

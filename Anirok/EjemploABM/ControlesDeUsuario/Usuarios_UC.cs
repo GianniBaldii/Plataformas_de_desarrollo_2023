@@ -48,7 +48,17 @@ namespace EjemploABM.ControlesDeUsuario
             };
             Controls.Add(btnConsultas); EstiloAplicacion.AplicarAControl(btnConsultas);
             var btnMails = new Guna2Button { Text = "ENVIOS DE MAIL", Location = new System.Drawing.Point(520, 84), Size = new System.Drawing.Size(170, 32), BorderRadius = 8 };
-            btnMails.Click += (s, e) => { using (var form = new EnviosMailForm()) form.ShowDialog(FindForm()); };
+            btnMails.Click += (s, e) =>
+            {
+                try
+                {
+                    using (var form = new EnviosMailForm()) form.ShowDialog(FindForm());
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("No se pudo abrir el historial de envíos.\n" + ValidacionEntrada.LimpiarError(ex.Message), "Envíos de mail", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
             Controls.Add(btnMails); EstiloAplicacion.AplicarAControl(btnMails);
             cargarUsuarios();
             

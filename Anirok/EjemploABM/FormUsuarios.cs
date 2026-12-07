@@ -26,6 +26,7 @@ namespace EjemploABM
 
             combo_tipo.Items.Add("Admin");
             combo_tipo.Items.Add("Vendedor");
+            combo_tipo.Items.Add("Cliente");
 
             situacion = "creacion";
         }
@@ -51,15 +52,9 @@ namespace EjemploABM
             combo_tipo.Items.Clear();
             combo_tipo.Items.Add("Admin");
             combo_tipo.Items.Add("Vendedor");
+            combo_tipo.Items.Add("Cliente");
 
-            if (usr.Rol == 1)
-            {
-                combo_tipo.SelectedIndex = 0;
-            }
-            else
-            {
-                combo_tipo.SelectedIndex = 1;
-            }
+            combo_tipo.SelectedIndex = usr.Rol == 1 ? 0 : usr.Rol == 2 ? 1 : 2;
 
             situacion = "edicion";
 
@@ -92,11 +87,7 @@ namespace EjemploABM
             }
 
 
-            int tipo = 2;
-            if (combo_tipo.SelectedItem.ToString() == "Admin")
-            {
-                tipo = 1;
-            }
+            int tipo = ObtenerRolSeleccionado();
 
             // Verificar si la contraseña ya está en uso
             if (Usuario_Controller.existeContraseña(txt_contraseña.Text))
@@ -118,11 +109,7 @@ namespace EjemploABM
                 return;
             }
 
-            int tipo = 2;
-            if (combo_tipo.SelectedItem.ToString() == "Admin")
-            {
-                tipo = 1;
-            }
+            int tipo = ObtenerRolSeleccionado();
 
             Usuario usr = new Usuario(id_editar, txt_nombre.Text, txt_apellido.Text, txt_mail.Text, txt_telefono.Text , txt_direccion.Text , txt_dni.Text, txt_contraseña.Text, tipo);
 
@@ -146,6 +133,17 @@ namespace EjemploABM
             if (combo_tipo.SelectedItem == null)
                 return MostrarValidacion("Seleccioná un rol.");
             return true;
+        }
+
+        private int ObtenerRolSeleccionado()
+        {
+            switch (combo_tipo.SelectedItem?.ToString())
+            {
+                case "Admin": return 1;
+                case "Vendedor": return 2;
+                case "Cliente": return 3;
+                default: return 0;
+            }
         }
 
         private bool MostrarValidacion(string mensaje)

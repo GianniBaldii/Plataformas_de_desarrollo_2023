@@ -1,7 +1,9 @@
 {
   "ExpandedNodes": [
-    ""
+    "",
+    "\\Anirok",
+    "\\Anirok\\EjemploABM"
   ],
-  "SelectedNode": "\\EjemploABM.sln",
+  "SelectedNode": "\\Anirok\\EjemploABM\\FormCategorias.cs",
   "PreviewInSolutionExplorer": false
 }

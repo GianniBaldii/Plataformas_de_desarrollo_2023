@@ -10,21 +10,26 @@ namespace EjemploABM.Controladores
         public static List<Contacto> ObtenerTodos()
         {
             var resultado = new List<Contacto>();
-            if (DB_Controller.connection == null) DB_Controller.initialize();
+            DB_Controller.AsegurarTablasWeb();
             const string query = "SELECT id, asunto, email, mensaje, fecha, estado FROM dbo.contacto ORDER BY fecha DESC";
-            using (var command = new SqlCommand(query, DB_Controller.connection))
+            using (var connection = DB_Controller.CrearConexion())
+            using (var command = new SqlCommand(query, connection))
             {
                 try
                 {
-                    DB_Controller.connection.Open();
+                    connection.Open();
                     using (var reader = command.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             resultado.Add(new Contacto
                             {
-                                Id = reader.GetInt32(0), Asunto = reader.GetString(1), Email = reader.GetString(2),
-                                Mensaje = reader.GetString(3), Fecha = reader.GetDateTime(4), Estado = reader.GetString(5)
+                                Id = Convert.ToInt32(reader.GetValue(0)),
+                                Asunto = reader.IsDBNull(1) ? "" : Convert.ToString(reader.GetValue(1)),
+                                Email = reader.IsDBNull(2) ? "" : Convert.ToString(reader.GetValue(2)),
+                                Mensaje = reader.IsDBNull(3) ? "" : Convert.ToString(reader.GetValue(3)),
+                                Fecha = reader.IsDBNull(4) ? DateTime.MinValue : Convert.ToDateTime(reader.GetValue(4)),
+                                Estado = reader.IsDBNull(5) ? "Pendiente" : Convert.ToString(reader.GetValue(5))
                             });
                         }
                     }
@@ -33,7 +38,6 @@ namespace EjemploABM.Controladores
                 {
                     throw new Exception("No se pudieron cargar las consultas. Verificá que exista la tabla contacto.", ex);
                 }
-                finally { if (DB_Controller.connection.State != System.Data.ConnectionState.Closed) DB_Controller.connection.Close(); }
             }
             return resultado;
         }

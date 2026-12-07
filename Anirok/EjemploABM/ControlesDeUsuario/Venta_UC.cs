@@ -79,7 +79,13 @@ namespace EjemploABM.ControlesDeUsuario
 
         private int CalcularTotalDePaginasFiltradas()
         {
-            return ventas == null || ventas.Count == 0 ? 0 : (int)Math.Ceiling((double)ventas.Count / ElementosPorPagina);
+            if (ventas == null || ventas.Count == 0) return 0;
+            string filtro = (txtBuscar.Text ?? string.Empty).Trim();
+            var filtradas = ventas.Where(v => string.IsNullOrWhiteSpace(filtro)
+                || v.Id.ToString().Contains(filtro)
+                || (!string.IsNullOrWhiteSpace(v.MetodoDePago)
+                    && v.MetodoDePago.IndexOf(filtro, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
+            return filtradas.Count == 0 ? 0 : (int)Math.Ceiling((double)filtradas.Count / ElementosPorPagina);
         }
 
         private void guna2DataGridView1_CellContentClick_1(object sender, DataGridViewCellEventArgs e)

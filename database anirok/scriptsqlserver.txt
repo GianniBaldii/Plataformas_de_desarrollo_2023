@@ -11,7 +11,9 @@ GO
 CREATE TABLE categoria (
   id INT PRIMARY KEY,
   nombre VARCHAR(45),
-  esta_activo VARCHAR(45)
+  esta_activo VARCHAR(45),
+  usa_talle BIT NOT NULL DEFAULT (0),
+  usa_subcategoria BIT NOT NULL DEFAULT (1)
 );
 
 -- Crear la tabla `subcategoria`
@@ -32,11 +34,11 @@ CREATE TABLE producto (
   codigo VARCHAR(45),	
   img VARCHAR(45),
   proovedor VARCHAR(45),
-  subcategoria_id INT,
+  subcategoria_id INT NULL,
   categoria_id INT,
   FOREIGN KEY (subcategoria_id) REFERENCES subcategoria(id),
   FOREIGN KEY (categoria_id) REFERENCES categoria(id),
-  talle VARCHAR(45),
+  talle VARCHAR(45) NULL,
   stock int
 );
 
@@ -88,13 +90,13 @@ CREATE TABLE detalle_venta (
   FOREIGN KEY (producto_id) REFERENCES producto(id)
 );
 
-INSERT INTO dbo.categoria (id, nombre, esta_activo) VALUES (1, 'Mochilas', 'Activa');
-INSERT INTO dbo.categoria (id, nombre, esta_activo) VALUES (2, 'Set Materos', 'Activa');
-INSERT INTO dbo.categoria (id, nombre, esta_activo) VALUES (3, 'Bufandas', 'Activa');
-INSERT INTO dbo.categoria (id, nombre, esta_activo) VALUES (4, 'Cartucheras', 'Activa');
-INSERT INTO dbo.categoria (id, nombre, esta_activo) VALUES (5, 'Comics', 'Activa');
-INSERT INTO dbo.categoria (id, nombre, esta_activo) VALUES (6, 'Figuras', 'Activa');
-INSERT INTO dbo.categoria (id, nombre, esta_activo) VALUES (7, 'Peluches', 'Activa');
+INSERT INTO dbo.categoria (id, nombre, esta_activo, usa_talle, usa_subcategoria) VALUES (1, 'Mochilas', 'Activa', 0, 1);
+INSERT INTO dbo.categoria (id, nombre, esta_activo, usa_talle, usa_subcategoria) VALUES (2, 'Set Materos', 'Activa', 0, 1);
+INSERT INTO dbo.categoria (id, nombre, esta_activo, usa_talle, usa_subcategoria) VALUES (3, 'Bufandas', 'Activa', 0, 1);
+INSERT INTO dbo.categoria (id, nombre, esta_activo, usa_talle, usa_subcategoria) VALUES (4, 'Cartucheras', 'Activa', 0, 1);
+INSERT INTO dbo.categoria (id, nombre, esta_activo, usa_talle, usa_subcategoria) VALUES (5, 'Comics', 'Activa', 0, 1);
+INSERT INTO dbo.categoria (id, nombre, esta_activo, usa_talle, usa_subcategoria) VALUES (6, 'Figuras', 'Activa', 0, 1);
+INSERT INTO dbo.categoria (id, nombre, esta_activo, usa_talle, usa_subcategoria) VALUES (7, 'Peluches', 'Activa', 0, 1);
 
 -- Insertar datos de ejemplo en la tabla `subcategoria`
 -- Insertar datos de ejemplo en la tabla `subcategoria`

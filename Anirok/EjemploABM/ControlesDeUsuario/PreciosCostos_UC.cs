@@ -250,16 +250,8 @@ namespace EjemploABM.ControlesDeUsuario
             int inicio = (paginaActual - 1) * ElementosPorPagina;
             int fin = Math.Min(inicio + ElementosPorPagina, filtrada.Rows.Count);
             for (int i = inicio; i < fin; i++) pagina.ImportRow(filtrada.Rows[i]);
-            grilla.DataSource = pagina;
-            if (!grilla.Columns.Contains("EditarCosto"))
-            {
-                grilla.Columns.Add(new DataGridViewButtonColumn { Name = "EditarCosto", HeaderText = "Acción", Text = "Editar costo", UseColumnTextForButtonValue = true, Width = 115, FlatStyle = FlatStyle.Flat });
-            }
-            if (!grilla.Columns.Contains("Analisis"))
-            {
-                grilla.Columns.Add(new DataGridViewTextBoxColumn { Name = "Analisis", HeaderText = "Análisis", ReadOnly = true, Width = 145 });
-            }
             ConfigurarColumnasGrilla();
+            grilla.DataSource = pagina;
             lblPagina.Text = totalPaginas == 0 ? "Sin resultados" : "Página " + paginaActual + " de " + totalPaginas;
             btnAnterior.Enabled = paginaActual > 1;
             btnSiguiente.Enabled = paginaActual < totalPaginas;
@@ -267,27 +259,52 @@ namespace EjemploABM.ControlesDeUsuario
 
         private void ConfigurarColumnasGrilla()
         {
-            if (grilla.Columns.Count < 7) return;
-            grilla.Columns[0].HeaderText = "Id";
-            grilla.Columns[1].HeaderText = "Producto";
-            grilla.Columns[2].HeaderText = "Costo";
-            grilla.Columns[3].HeaderText = "Moneda";
-            grilla.Columns[4].HeaderText = "Dólar";
-            grilla.Columns[5].HeaderText = "Costo ARS";
-            grilla.Columns[6].HeaderText = "Precio";
-            grilla.Columns[2].DefaultCellStyle.Format = "C0";
-            grilla.Columns[4].DefaultCellStyle.Format = "C2";
-            grilla.Columns[5].DefaultCellStyle.Format = "C0";
-            grilla.Columns[6].DefaultCellStyle.Format = "C0";
-            grilla.Columns[0].Width = 55;
-            grilla.Columns[1].Width = 250;
-            grilla.Columns[2].Width = 130;
-            grilla.Columns[3].Width = 90;
-            grilla.Columns[4].Width = 130;
-            grilla.Columns[5].Width = 140;
-            grilla.Columns[6].Width = 140;
-            if (grilla.Columns.Contains("EditarCosto")) grilla.Columns["EditarCosto"].Width = 115;
-            if (grilla.Columns.Contains("Analisis")) grilla.Columns["Analisis"].Width = 145;
+            // La grilla se recarga varias veces (buscar, paginar, recargar y aplicar).
+            // Reconstruir las columnas evita que WinForms conserve DisplayIndex de una
+            // carga anterior y termine mostrando encabezados y valores desfasados.
+            grilla.DataSource = null;
+            grilla.AutoGenerateColumns = false;
+            grilla.Columns.Clear();
+
+            AgregarColumna("id", "Id", 55, "N0");
+            AgregarColumna("nombre", "Producto", 250, null);
+            AgregarColumna("costo", "Costo", 130, "C0");
+            AgregarColumna("costo_moneda", "Moneda", 90, null);
+            AgregarColumna("cotizacion_dolar", "Dólar", 130, "C2");
+            AgregarColumna("costo_pesos", "Costo ARS", 140, "C0");
+            AgregarColumna("precio", "Precio", 140, "C0");
+            grilla.Columns.Add(new DataGridViewButtonColumn
+            {
+                Name = "EditarCosto",
+                HeaderText = "Acción",
+                Text = "Editar costo",
+                UseColumnTextForButtonValue = true,
+                Width = 115,
+                FlatStyle = FlatStyle.Flat,
+                ReadOnly = true
+            });
+            grilla.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Analisis",
+                HeaderText = "Análisis",
+                ReadOnly = true,
+                Width = 145
+            });
+        }
+
+        private void AgregarColumna(string propiedad, string encabezado, int ancho, string formato)
+        {
+            var columna = new DataGridViewTextBoxColumn
+            {
+                Name = propiedad,
+                DataPropertyName = propiedad,
+                HeaderText = encabezado,
+                Width = ancho,
+                ReadOnly = true,
+                SortMode = DataGridViewColumnSortMode.Automatic
+            };
+            if (!string.IsNullOrWhiteSpace(formato)) columna.DefaultCellStyle.Format = formato;
+            grilla.Columns.Add(columna);
         }
 
         private void Grilla_CellContentClick(object sender, DataGridViewCellEventArgs e)

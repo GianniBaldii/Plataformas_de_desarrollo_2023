@@ -16,7 +16,10 @@ namespace EjemploABM
     {
         private List<Producto> productosDisponibles;
         private List<Producto> productosEnCarrito;
-        private int elementosPorPagina = 7;
+        // La grilla disponible tiene un alto fijo. Con la escala de Windows
+        // (125%/150%) siete filas se dibujaban parcialmente y quedaban cortadas.
+        // Se muestran seis filas completas y el resto se recorre con paginado.
+        private int elementosPorPagina = 6;
         private int paginaActual = 1;
         private int totalDePaginas;
         private decimal subtotal = 0;
@@ -127,6 +130,7 @@ namespace EjemploABM
 
             dataGridViewDisponibles.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridViewCarrito.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dataGridViewDisponibles.ScrollBars = ScrollBars.Vertical;
             dataGridViewDisponibles.Columns["Id"].Visible = false;
             dataGridViewCarrito.Columns["dataGridViewTextBoxColumn1"].Visible = false;
             dataGridViewCarrito.ScrollBars = ScrollBars.Vertical;
@@ -160,26 +164,78 @@ namespace EjemploABM
 
         private void CargarMetodosDePago()
         {
-            combobox_metododepago.Items.Add("Efectivo");
-            combobox_metododepago.Items.Add("Tarjeta");
-            combobox_metododepago.Items.Add("Transferencia");
+            // El diseñador ya deja valores iniciales. Limpiamos antes de cargar
+            // para evitar que "Efectivo" y el resto aparezcan duplicados.
+            combobox_metododepago.Items.Clear();
+            combobox_metododepago.Items.AddRange(new object[]
+            {
+                "Efectivo",
+                "Tarjeta",
+                "Transferencia"
+            });
+            // La configuración anterior usaba Roboto en píxeles y una altura de
+            // 43px, lo que producía texto pixelado y demasiado espacio vertical.
+            combobox_metododepago.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+            combobox_metododepago.ItemHeight = 30;
+            combobox_metododepago.DrawMode = DrawMode.OwnerDrawFixed;
+            combobox_metododepago.DrawItem -= ComboboxMetodoPago_DrawItem;
+            combobox_metododepago.DrawItem += ComboboxMetodoPago_DrawItem;
             combobox_metododepago.SelectedIndex = 0; // Selecciona la primera opción por defecto
+        }
+
+        private void ComboboxMetodoPago_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+
+            e.DrawBackground();
+            Color colorTexto = (e.State & DrawItemState.Selected) == DrawItemState.Selected
+                ? SystemColors.HighlightText
+                : Color.FromArgb(35, 35, 35);
+
+            e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            using (var fuente = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point))
+            {
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    Convert.ToString(combobox_metododepago.Items[e.Index]),
+                    fuente,
+                    e.Bounds,
+                    colorTexto,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            }
+            e.DrawFocusRectangle();
         }
 
         private void TxtBusqueda_TextChanged(object sender, EventArgs e)
         {
-            FiltrarProductosPorNombre(txtBusqueda.Text);
+            paginaActual = 1;
+            CargarProductos();
         }
 
         private void FiltrarProductosPorNombre(string nombre)
         {
+            paginaActual = 1;
+            CargarProductos();
+        }
+
+        private void CargarProductos()
+        {
+            productosDisponibles = Producto_Controller.obtenerProductos();
+
             if (productosDisponibles != null)
             {
-                List<Producto> productosFiltrados = productosDisponibles
-                    .Where(prod => prod.Nombre.ToLower().Contains(nombre.ToLower()))
-                    .ToList();
+                string textoBusqueda = (txtBusqueda?.Text ?? string.Empty).Trim();
+                List<Producto> productosFiltrados = string.IsNullOrWhiteSpace(textoBusqueda)
+                    ? productosDisponibles
+                    : productosDisponibles
+                        .Where(prod => !string.IsNullOrWhiteSpace(prod.Nombre)
+                            && prod.Nombre.IndexOf(textoBusqueda, StringComparison.OrdinalIgnoreCase) >= 0)
+                        .ToList();
 
-                int totalDePaginasFiltradas = (int)Math.Ceiling((double)productosFiltrados.Count / elementosPorPagina);
+                totalDePaginas = Math.Max(1, (int)Math.Ceiling((double)productosFiltrados.Count / elementosPorPagina));
+                if (paginaActual > totalDePaginas)
+                    paginaActual = totalDePaginas;
+
                 int inicio = (paginaActual - 1) * elementosPorPagina;
                 int fin = Math.Min(inicio + elementosPorPagina, productosFiltrados.Count);
 
@@ -191,35 +247,11 @@ namespace EjemploABM
                     int rowIndex = dataGridViewDisponibles.Rows.Add();
 
                     CargarFilaProductoDisponible(rowIndex, prod);
-
-
                 }
 
-                lblPaginaActual.Text = $"Página {paginaActual} de {totalDePaginasFiltradas}";
-            }
-        }
-
-        private void CargarProductos()
-        {
-            productosDisponibles = Producto_Controller.obtenerProductos();
-
-            if (productosDisponibles != null)
-            {
-                totalDePaginas = (int)Math.Ceiling((double)productosDisponibles.Count / elementosPorPagina);
-                int inicio = (paginaActual - 1) * elementosPorPagina;
-                int fin = Math.Min(inicio + elementosPorPagina, productosDisponibles.Count);
-
-                dataGridViewDisponibles.Rows.Clear();
-
-                for (int i = inicio; i < fin; i++)
-                {
-                    Producto prod = productosDisponibles[i];
-                    int rowIndex = dataGridViewDisponibles.Rows.Add();
-
-                    CargarFilaProductoDisponible(rowIndex, prod);
-                }
-
-                lblPaginaActual.Text = $"Página {paginaActual} de {totalDePaginas}";
+                lblPaginaActual.Text = productosFiltrados.Count == 0
+                    ? "Sin resultados"
+                    : $"Página {paginaActual} de {totalDePaginas}";
             }
             else
             {
@@ -252,7 +284,7 @@ namespace EjemploABM
 
         private void btn_siguiente_Click_1(object sender, EventArgs e)
         {
-            if ((paginaActual * elementosPorPagina) < productosDisponibles.Count)
+            if (paginaActual < totalDePaginas)
             {
                 paginaActual++;
                 CargarProductos();

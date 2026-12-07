@@ -767,7 +767,7 @@
             this.combobox_metododepago.Items.AddRange(new object[] {
             "Efectivo",
             "Tarjeta",
-            "Tranferencia"});
+            "Transferencia"});
             this.combobox_metododepago.Location = new System.Drawing.Point(1223, 646);
             this.combobox_metododepago.MaxDropDownItems = 4;
             this.combobox_metododepago.MouseState = MaterialSkin.MouseState.OUT;

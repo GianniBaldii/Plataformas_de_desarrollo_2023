@@ -58,8 +58,7 @@ namespace EjemploABM.Servicios
 
         private static SqlConnection CreateConnection()
         {
-            if (DB_Controller.connection == null) DB_Controller.initialize();
-            return new SqlConnection(DB_Controller.connection.ConnectionString);
+            return DB_Controller.CrearConexion();
         }
         private static int Registrar(string tipo,string destino,string asunto,string cuerpo){using(var c=CreateConnection())using(var q=new SqlCommand("INSERT INTO email_envio(tipo,destinatario,asunto,cuerpo,estado,intentos,ultimo_intento) OUTPUT INSERTED.id VALUES(@t,@d,@a,@c,'Pendiente',1,SYSDATETIME())",c)){q.Parameters.AddWithValue("@t",tipo);q.Parameters.AddWithValue("@d",destino);q.Parameters.AddWithValue("@a",asunto);q.Parameters.AddWithValue("@c",cuerpo);c.Open();return(int)q.ExecuteScalar();}}
         private static void IncrementarIntento(int id){using(var c=CreateConnection())using(var q=new SqlCommand("UPDATE email_envio SET intentos=intentos+1,ultimo_intento=SYSDATETIME() WHERE id=@id",c)){q.Parameters.AddWithValue("@id",id);c.Open();q.ExecuteNonQuery();}}

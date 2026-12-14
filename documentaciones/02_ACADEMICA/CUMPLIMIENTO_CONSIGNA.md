@@ -1,6 +1,6 @@
 # Cumplimiento de la consigna
 
-Fuente analizada: `Plataformas de desarrollo-final.docx.pdf` (6 páginas).
+Fuente analizada: `Consigna_Plataformas_de_Desarrollo.pdf` (6 páginas).
 
 ## Aplicación Desktop
 

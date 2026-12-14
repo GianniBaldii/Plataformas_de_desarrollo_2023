@@ -104,4 +104,4 @@ Si se modifica .env.local, detener y volver a ejecutar la Web.
 - El proyecto Desktop requiere las herramientas de desarrollo de escritorio de .NET y el targeting pack de .NET Framework 4.7.2.
 - El proyecto Web requiere Visual Studio 2022 con las herramientas de ASP.NET clásico/IIS Express y el targeting pack de .NET Framework 4.7.2.
 
-El detalle de cobertura está en [CUMPLIMIENTO_CONSIGNA.md](CUMPLIMIENTO_CONSIGNA.md).
+El detalle de cobertura está en [CUMPLIMIENTO_CONSIGNA.md](../02_ACADEMICA/CUMPLIMIENTO_CONSIGNA.md).

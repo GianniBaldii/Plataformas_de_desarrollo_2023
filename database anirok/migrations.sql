@@ -82,3 +82,12 @@ IF COL_LENGTH(N'dbo.producto', N'talle') IS NOT NULL
    )
     ALTER TABLE dbo.producto ALTER COLUMN talle VARCHAR(45) NULL;
 GO
+
+-- Baja lógica de productos: se conserva la trazabilidad de ventas e historiales.
+IF COL_LENGTH(N'dbo.producto', N'esta_activo') IS NULL
+BEGIN
+    ALTER TABLE dbo.producto
+        ADD esta_activo BIT NOT NULL
+            CONSTRAINT DF_producto_esta_activo DEFAULT (1);
+END
+GO

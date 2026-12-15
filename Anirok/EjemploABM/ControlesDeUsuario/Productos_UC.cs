@@ -104,12 +104,14 @@ namespace EjemploABM.ControlesDeUsuario
             fila.Cells["StockActual"].Value = prod.Stock;
             fila.Cells["CategoriaProducto"].Value = nombresCategorias.ContainsKey(prod.CategoriaId) ? nombresCategorias[prod.CategoriaId] : "Sin categoría";
             fila.Cells["ProveedorProducto"].Value = string.IsNullOrWhiteSpace(prod.Proveedor) ? "Sin proveedor" : prod.Proveedor;
-            fila.Cells["EstadoProducto"].Value = prod.Stock > 0 ? "Disponible" : "Sin stock";
-            fila.Cells["EstadoProducto"].Style.ForeColor = prod.Stock > 0 ? Color.FromArgb(24, 120, 55) : Color.FromArgb(180, 25, 25);
+            fila.Cells["EstadoProducto"].Value = !prod.EstaActivo ? "Inactivo" : (prod.Stock > 0 ? "Disponible" : "Sin stock");
+            fila.Cells["EstadoProducto"].Style.ForeColor = !prod.EstaActivo
+                ? Color.FromArgb(120, 120, 120)
+                : (prod.Stock > 0 ? Color.FromArgb(24, 120, 55) : Color.FromArgb(180, 25, 25));
             fila.Cells["ImagenProducto"].Value = ImagenProductoService.Cargar(prod.Img);
             fila.Cells["Ver"].Value = "Ver";
             fila.Cells["Editar"].Value = "Editar";
-            fila.Cells["Eliminar"].Value = "Eliminar";
+            fila.Cells["Eliminar"].Value = prod.EstaActivo ? "Desactivar" : "Activar";
         }
 
         private void btn_anterior_Click(object sender, EventArgs e)

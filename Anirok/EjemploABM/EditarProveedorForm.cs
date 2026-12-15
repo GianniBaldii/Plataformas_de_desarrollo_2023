@@ -34,12 +34,22 @@ namespace EjemploABM
         private void Guardar_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(campos[0].Text) || campos[0].Text.Trim().Length > 100) { MessageBox.Show("Ingresá un nombre de proveedor válido.", "Dato no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning); campos[0].Focus(); return; }
-            if (!string.IsNullOrWhiteSpace(campos[2].Text) && !ValidacionEntrada.SoloDigitos(campos[2].Text, 6, 20)) { MessageBox.Show("Ingresá un teléfono válido.", "Dato no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning); campos[2].Focus(); return; }
+            string telefono = SoloDigitos(campos[2].Text);
+            if (!string.IsNullOrWhiteSpace(campos[2].Text) && !ValidacionEntrada.SoloDigitos(telefono, 6, 20)) { MessageBox.Show("Ingresá un teléfono válido.", "Dato no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning); campos[2].Focus(); return; }
             if (!string.IsNullOrWhiteSpace(campos[3].Text) && !ValidacionEntrada.Email(campos[3].Text)) { MessageBox.Show("Ingresá un email válido.", "Dato no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning); campos[3].Focus(); return; }
-            string cuit = campos[5].Text.Replace("-", "").Trim();
+            string cuit = SoloDigitos(campos[5].Text);
             if (!string.IsNullOrWhiteSpace(cuit) && !ValidacionEntrada.SoloDigitos(cuit, 8, 13)) { MessageBox.Show("Ingresá un CUIT válido.", "Dato no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning); campos[5].Focus(); return; }
-            Proveedor = new Proveedor { Nombre = campos[0].Text.Trim(), Contacto = campos[1].Text.Trim(), Telefono = campos[2].Text.Trim(), Email = campos[3].Text.Trim(), Direccion = campos[4].Text.Trim(), Cuit = cuit };
+            Proveedor = new Proveedor { Nombre = campos[0].Text.Trim(), Contacto = campos[1].Text.Trim(), Telefono = telefono, Email = campos[3].Text.Trim(), Direccion = campos[4].Text.Trim(), Cuit = cuit };
             DialogResult = DialogResult.OK; Close();
+        }
+
+        private static string SoloDigitos(string valor)
+        {
+            if (string.IsNullOrWhiteSpace(valor)) return string.Empty;
+            var resultado = new System.Text.StringBuilder();
+            foreach (char caracter in valor)
+                if (char.IsDigit(caracter)) resultado.Append(caracter);
+            return resultado.ToString();
         }
     }
 }

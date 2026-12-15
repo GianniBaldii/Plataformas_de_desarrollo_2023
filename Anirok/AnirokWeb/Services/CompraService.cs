@@ -37,7 +37,7 @@ namespace AnirokWeb.Services
 
                         foreach (var item in carrito)
                         {
-                            using (var command = new SqlCommand("SELECT nombre, precio, stock FROM producto WITH (UPDLOCK, ROWLOCK) WHERE id = @id", connection, transaction))
+                            using (var command = new SqlCommand("SELECT nombre, precio, stock, esta_activo FROM producto WITH (UPDLOCK, ROWLOCK) WHERE id = @id", connection, transaction))
                             {
                                 command.Parameters.AddWithValue("@id", item.ProductoId);
                                 using (var reader = command.ExecuteReader())
@@ -46,6 +46,7 @@ namespace AnirokWeb.Services
                                     var nombre = reader.GetString(0);
                                     var precio = Convert.ToDecimal(reader.GetValue(1));
                                     var stock = reader.GetInt32(2);
+                                    if (!reader.GetBoolean(3)) throw new InvalidOperationException("El producto " + nombre + " ya no está disponible.");
                                     if (item.Cantidad < 1 || stock < item.Cantidad) throw new InvalidOperationException("No hay stock suficiente de " + nombre + ".");
                                     productos.Add(Tuple.Create(item.ProductoId, item.Cantidad, precio));
                                     total += precio * item.Cantidad;

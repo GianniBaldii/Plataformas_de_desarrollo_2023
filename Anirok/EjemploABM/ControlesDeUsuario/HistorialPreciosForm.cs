@@ -57,7 +57,9 @@ namespace EjemploABM.ControlesDeUsuario
             hasta.Format = DateTimePickerFormat.Short;
             hasta.Width = 105;
             hasta.Left = 395;
-            hasta.Value = DateTime.Today;
+            // SQL Server puede estar en una zona horaria distinta a Windows;
+            // incluir el día siguiente evita ocultar cambios recién registrados.
+            hasta.Value = DateTime.Today.AddDays(1);
             hasta.ValueChanged += (s, e) => CargarHistorial();
             filtros.Controls.Add(hasta);
             var ayuda = new Label { Text = "Período", AutoSize = true, ForeColor = Color.Gray, Location = new Point(515, 20) };

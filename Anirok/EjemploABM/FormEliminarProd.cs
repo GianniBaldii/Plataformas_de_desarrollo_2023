@@ -18,6 +18,7 @@ namespace EjemploABM
     {
         int id_eliminar;
         string imagenEliminar;
+        bool desactivar;
 
 
 
@@ -35,8 +36,13 @@ namespace EjemploABM
             InitializeComponent();
             id_eliminar = prod_eliminar.Id;
             imagenEliminar = prod_eliminar.Img;
+            desactivar = prod_eliminar.EstaActivo;
             txt_id_prod.Text = id_eliminar.ToString();
             pictureBoxEliminar.Image = ImagenProductoService.Cargar(imagenEliminar);
+            label1.Text = desactivar
+                ? "¿Desea desactivar el producto seleccionado?"
+                : "¿Desea activar el producto seleccionado?";
+            btn_sieliminar.Text = desactivar ? "Desactivar" : "Activar";
         }
 
         private void btn_sieliminar_Click(object sender, EventArgs e)
@@ -58,12 +64,9 @@ namespace EjemploABM
 
         private void ConfirmarEliminacion()
         {
-            // Realiza la eliminación de la categoría aquí...
-            if (Producto_Controller.eliminarProducto(id_eliminar))
+            if (Producto_Controller.CambiarEstadoProducto(id_eliminar, !desactivar))
             {
-                if (Producto_Controller.ContarProductosConImagen(imagenEliminar) == 0)
-                    ImagenProductoService.Eliminar(imagenEliminar);
-
+                MessageBox.Show(desactivar ? "El producto fue dado de baja y ya no estará disponible para nuevas ventas." : "El producto fue reactivado y volverá a estar disponible para la venta.", "Producto actualizado", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }

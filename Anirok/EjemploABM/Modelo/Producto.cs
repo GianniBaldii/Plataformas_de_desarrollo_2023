@@ -32,6 +32,7 @@ namespace EjemploABM.Modelo
         public int SubcategoriaId { get; set; }
 
         public int CantidadSeleccionada { get; set; }
+        public bool EstaActivo { get; set; } = true;
 
 
 

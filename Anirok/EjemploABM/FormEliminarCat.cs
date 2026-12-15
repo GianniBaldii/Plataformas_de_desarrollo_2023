@@ -71,6 +71,7 @@ namespace EjemploABM
             // Realiza la eliminación de la categoría aquí...
             if (Categoria_Controller.eliminarCategoria(id_eliminar))
             {
+                MessageBox.Show("La operación se realizó correctamente. Si la categoría tenía productos o subcategorías asociadas, quedó dada de baja lógica para proteger el catálogo.", "Categoría actualizada", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }

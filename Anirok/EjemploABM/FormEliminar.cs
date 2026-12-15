@@ -45,6 +45,7 @@ namespace EjemploABM
             
             if (Usuario_Controller.eliminarUsuario(id_eliminar))
             {
+                MessageBox.Show("La operación se realizó correctamente. Si el usuario tenía ventas, historial o relaciones asociadas, quedó dado de baja lógica para proteger esos datos.", "Usuario actualizado", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;
                 this.Hide();
             }

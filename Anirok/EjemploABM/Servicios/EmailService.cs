@@ -1,6 +1,8 @@
 using System;
 using System.Net;
 using System.Net.Mail;
+using System.Net.Mime;
+using System.Text;
 using System.Data.SqlClient;
 using EjemploABM.Controladores;
 using System.IO;
@@ -66,7 +68,11 @@ namespace EjemploABM.Servicios
                 using (var client = new SmtpClient(host, port))
                 {
                     if (adjunto != null && adjunto.Length > 0) message.Attachments.Add(new Attachment(new MemoryStream(adjunto), nombreAdjunto ?? "adjunto.pdf", "application/pdf"));
-                    client.EnableSsl = true; client.Timeout = 20000; client.Credentials = new NetworkCredential(user, password); client.Send(message);
+                    using (var vistaHtml = CrearVistaHtml(asunto, cuerpo))
+                    {
+                        message.AlternateViews.Add(vistaHtml);
+                        client.EnableSsl = true; client.Timeout = 20000; client.Credentials = new NetworkCredential(user, password); client.Send(message);
+                    }
                 }
             }
             catch (SmtpException ex)
@@ -81,6 +87,42 @@ namespace EjemploABM.Servicios
         private static SqlConnection CreateConnection()
         {
             return DB_Controller.CrearConexion();
+        }
+        private static AlternateView CrearVistaHtml(string asunto, string cuerpo)
+        {
+            var html = new StringBuilder();
+            html.Append("<!doctype html><html><body style='margin:0;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#202124;'>");
+            html.Append("<div style='padding:28px 12px;'><table role='presentation' width='100%' cellspacing='0' cellpadding='0'><tr><td align='center'>");
+            html.Append("<table role='presentation' width='620' cellspacing='0' cellpadding='0' style='max-width:620px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb;'>");
+            html.Append("<tr><td style='background:#c90000;padding:22px 28px;text-align:center;'><img src='cid:anirok-logo' alt='Anirok' style='max-width:180px;max-height:72px;background:#ffffff;border-radius:10px;padding:8px;'></td></tr>");
+            html.Append("<tr><td style='padding:30px 34px 20px;'><div style='font-size:12px;letter-spacing:2px;color:#c90000;font-weight:bold;text-transform:uppercase;'>ANIROK · MANGAS &amp; MORE</div>");
+            html.Append("<h1 style='margin:10px 0 22px;color:#202124;font-size:25px;line-height:1.25;'>" + System.Net.WebUtility.HtmlEncode(asunto) + "</h1>");
+            foreach (var linea in (cuerpo ?? string.Empty).Replace("\r", string.Empty).Split('\n'))
+            {
+                if (string.IsNullOrWhiteSpace(linea)) continue;
+                html.Append("<p style='margin:0 0 14px;font-size:15px;line-height:1.65;color:#4b5563;'>" + System.Net.WebUtility.HtmlEncode(linea) + "</p>");
+            }
+            html.Append("</td></tr><tr><td style='padding:18px 34px 25px;border-top:1px solid #f0f0f0;color:#9ca3af;font-size:12px;line-height:1.5;'>Este mensaje fue enviado automáticamente por Anirok.<br>Si no reconocés esta acción, contactá a administración.</td></tr>");
+            html.Append("</table></td></tr></table></div></body></html>");
+            var vista = AlternateView.CreateAlternateViewFromString(html.ToString(), Encoding.UTF8, MediaTypeNames.Text.Html);
+            var logo = BuscarLogo();
+            if (!string.IsNullOrWhiteSpace(logo))
+            {
+                var recurso = new LinkedResource(logo, "image/png") { ContentId = "anirok-logo", TransferEncoding = TransferEncoding.Base64 };
+                vista.LinkedResources.Add(recurso);
+            }
+            return vista;
+        }
+        private static string BuscarLogo()
+        {
+            var actual = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+            while (actual != null)
+            {
+                var candidato = Path.Combine(actual.FullName, "AnirokWeb", "Content", "Images", "logo_anirok.png");
+                if (File.Exists(candidato)) return candidato;
+                actual = actual.Parent;
+            }
+            return null;
         }
         private static string GetSetting(string key)
         {

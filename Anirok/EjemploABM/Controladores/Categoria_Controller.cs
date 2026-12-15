@@ -90,7 +90,7 @@ namespace EjemploABM.Controladores
                 {
                     var cat = new Categoria(reader.GetInt32(0), reader.GetString(1), reader.GetString(2));
                     cat.UsaTalle = !reader.IsDBNull(3) && reader.GetBoolean(3);
-                    cat.UsaSubcategoria = reader.IsDBNull(4) || reader.GetBoolean(4);
+                    cat.UsaSubcategoria = !reader.IsDBNull(4) && reader.GetBoolean(4);
                     list.Add(cat);
 
                     Trace.WriteLine("Categoria encontrada, nombre: " + reader.GetString(1));
@@ -128,7 +128,7 @@ namespace EjemploABM.Controladores
                 {
                     cat = new Categoria(reader.GetInt32(0), reader.GetString(1), reader.GetString(2));
                     cat.UsaTalle = !reader.IsDBNull(3) && reader.GetBoolean(3);
-                    cat.UsaSubcategoria = reader.IsDBNull(4) || reader.GetBoolean(4);
+                    cat.UsaSubcategoria = !reader.IsDBNull(4) && reader.GetBoolean(4);
                     Trace.WriteLine("Cat encontrada, nombre: " + reader.GetString(1));
                 }
 
@@ -183,10 +183,14 @@ namespace EjemploABM.Controladores
         {
             //Darlo de alta en la BBDD
 
-            string query = "DELETE FROM categoria WHERE id = @id_eliminar;";
+            string query = @"IF EXISTS (SELECT 1 FROM dbo.producto WHERE categoria_id=@id)
+                                OR EXISTS (SELECT 1 FROM dbo.subcategoria WHERE categoria_id=@id)
+                                UPDATE dbo.categoria SET esta_activo='Desactivada' WHERE id=@id;
+                            ELSE
+                                DELETE FROM dbo.categoria WHERE id=@id;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
-            cmd.Parameters.AddWithValue("@id_eliminar", id);
+            cmd.Parameters.AddWithValue("@id", id);
 
 
             try
@@ -219,7 +223,7 @@ namespace EjemploABM.Controladores
                     {
                         Categoria categoria = new Categoria(reader.GetInt32(0), reader.GetString(1), reader.GetString(2));
                         categoria.UsaTalle = !reader.IsDBNull(3) && reader.GetBoolean(3);
-                        categoria.UsaSubcategoria = reader.IsDBNull(4) || reader.GetBoolean(4);
+                        categoria.UsaSubcategoria = !reader.IsDBNull(4) && reader.GetBoolean(4);
                         listaCategorias.Add(categoria);
                     }
 
@@ -255,7 +259,7 @@ namespace EjemploABM.Controladores
                     {
                         Categoria categoria = new Categoria(reader.GetInt32(0), reader.GetString(1), reader.GetString(2));
                         categoria.UsaTalle = !reader.IsDBNull(3) && reader.GetBoolean(3);
-                        categoria.UsaSubcategoria = reader.IsDBNull(4) || reader.GetBoolean(4);
+                        categoria.UsaSubcategoria = !reader.IsDBNull(4) && reader.GetBoolean(4);
                         listaCategorias.Add(categoria);
                     }
 
@@ -302,6 +306,18 @@ namespace EjemploABM.Controladores
             finally
             {
                 DB_Controller.connection.Close();
+            }
+        }
+
+        public static bool ReactivarCategoria(int idCategoria)
+        {
+            const string query = "UPDATE dbo.categoria SET esta_activo='Activa' WHERE id=@id;";
+            using (var cmd = new SqlCommand(query, DB_Controller.connection))
+            {
+                cmd.Parameters.AddWithValue("@id", idCategoria);
+                try { DB_Controller.connection.Open(); cmd.ExecuteNonQuery(); return true; }
+                catch (Exception ex) { throw new Exception("No se pudo reactivar la categoría: " + ex.Message); }
+                finally { if (DB_Controller.connection.State == System.Data.ConnectionState.Open) DB_Controller.connection.Close(); }
             }
         }
 

@@ -87,7 +87,7 @@ namespace EjemploABM.Controladores
         public static List<Producto> obtenerProductos()
         {
             List<Producto> list = new List<Producto>();
-            string query = "SELECT id, nombre, descripción, precio, codigo, img, proovedor, subcategoria_id, categoria_id, talle, stock  FROM dbo.producto;";
+            string query = "SELECT id, nombre, descripción, precio, codigo, img, proovedor, subcategoria_id, categoria_id, talle, stock, esta_activo FROM dbo.producto;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
 
@@ -118,6 +118,13 @@ namespace EjemploABM.Controladores
             return list;
         }
 
+        public static List<Producto> ObtenerProductosDisponiblesParaVenta()
+        {
+            return obtenerProductos()
+                .Where(p => p.EstaActivo && p.Stock > 0)
+                .ToList();
+        }
+
 
         // GET ONE BY ID
 
@@ -127,7 +134,7 @@ namespace EjemploABM.Controladores
             // Mantener el mismo orden y conjunto de columnas que el listado.
             // Evita que nuevas columnas (costo, moneda, cotización) desplacen
             // los índices cuando se usa SELECT *.
-            string query = "SELECT id, nombre, descripción, precio, codigo, img, proovedor, subcategoria_id, categoria_id, talle, stock FROM dbo.producto WHERE id = @id;";
+            string query = "SELECT id, nombre, descripción, precio, codigo, img, proovedor, subcategoria_id, categoria_id, talle, stock, esta_activo FROM dbo.producto WHERE id = @id;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
             cmd.Parameters.AddWithValue("@id", id);
@@ -168,7 +175,9 @@ namespace EjemploABM.Controladores
                 Entero(reader.GetValue(7)),
                 Entero(reader.GetValue(8)),
                 Texto(reader.GetValue(9)),
-                Entero(reader.GetValue(10)));
+                Entero(reader.GetValue(10))) {
+                EstaActivo = reader.IsDBNull(11) || Convert.ToBoolean(reader.GetValue(11))
+            };
         }
 
         private static string Texto(object valor)
@@ -237,9 +246,9 @@ namespace EjemploABM.Controladores
 
         public static bool eliminarProducto(int id)
         {
-            //Darlo de alta en la BBDD
-
-            string query = "DELETE FROM producto WHERE id = @id_eliminar;";
+            // Baja lógica: un producto vendido no debe desaparecer porque sus
+            // detalles e historial lo referencian mediante claves foráneas.
+            string query = "UPDATE dbo.producto SET esta_activo = 0 WHERE id = @id_eliminar;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
             cmd.Parameters.AddWithValue("@id_eliminar", id);
@@ -257,6 +266,26 @@ namespace EjemploABM.Controladores
                 throw new Exception("Hay un error en la query: " + ex.Message);
             }
 
+        }
+
+        public static bool CambiarEstadoProducto(int id, bool activo)
+        {
+            const string query = "UPDATE dbo.producto SET esta_activo = @activo WHERE id = @id;";
+            using (var cmd = new SqlCommand(query, DB_Controller.connection))
+            {
+                cmd.Parameters.AddWithValue("@activo", activo);
+                cmd.Parameters.AddWithValue("@id", id);
+                try
+                {
+                    DB_Controller.connection.Open();
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+                finally
+                {
+                    if (DB_Controller.connection.State != System.Data.ConnectionState.Closed)
+                        DB_Controller.connection.Close();
+                }
+            }
         }
 
         public static int ContarProductosConImagen(string nombreImagen)

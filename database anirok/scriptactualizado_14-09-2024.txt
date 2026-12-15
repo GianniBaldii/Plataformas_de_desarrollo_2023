@@ -20,7 +20,7 @@ CREATE TABLE dbo.subcategoria (
 CREATE TABLE dbo.producto (
   id INT PRIMARY KEY,
   nombre VARCHAR(45),
-  descripcion VARCHAR(45),
+  descripcion VARCHAR(500),
   precio FLOAT,
   codigo VARCHAR(45),    
   img VARCHAR(45),
@@ -30,7 +30,8 @@ CREATE TABLE dbo.producto (
   FOREIGN KEY (subcategoria_id) REFERENCES dbo.subcategoria(id),
   FOREIGN KEY (categoria_id) REFERENCES dbo.categoria(id),
   talle VARCHAR(45),
-  stock INT
+  stock INT,
+  esta_activo BIT NOT NULL DEFAULT 1
 );
 
 -- Crear la tabla `cliente`

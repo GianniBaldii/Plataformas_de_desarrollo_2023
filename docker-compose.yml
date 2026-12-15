@@ -44,6 +44,10 @@ services:
           /scripts/migrations/006_hash_passwords.sql \
           /scripts/migrations/007_monetarios_decimal.sql \
           /scripts/migrations/008_corregir_imagenes_productos.sql \
+          /scripts/migrations/011_baja_logica_producto.sql \
+          /scripts/migrations/012_configurar_categoria_tazas.sql \
+          /scripts/migrations/013_ampliar_descripcion_producto.sql \
+          /scripts/migrations/014_baja_logica_usuario.sql \
           /web-migrations/001_contacto.sql \
           /web-migrations/002_email_envio.sql; do
           echo "Aplicando $$script"

@@ -220,7 +220,7 @@ namespace EjemploABM
 
         private void CargarProductos()
         {
-            productosDisponibles = Producto_Controller.obtenerProductos();
+            productosDisponibles = Producto_Controller.ObtenerProductosDisponiblesParaVenta();
 
             if (productosDisponibles != null)
             {

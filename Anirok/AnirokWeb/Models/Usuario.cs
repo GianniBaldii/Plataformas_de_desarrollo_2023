@@ -19,5 +19,7 @@ namespace AnirokWeb.Models
         [Column("contraseña")]
         public string Contrasena { get; set; }
         public int Rol { get; set; }
+        [Column("esta_activo")]
+        public bool EstaActivo { get; set; }
     }
 }

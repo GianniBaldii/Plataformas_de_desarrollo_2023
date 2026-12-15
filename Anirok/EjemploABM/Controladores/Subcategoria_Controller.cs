@@ -182,10 +182,13 @@ namespace EjemploABM.Controladores
         {
             //Darlo de alta en la BBDD
 
-            string query = "DELETE FROM subcategoria WHERE id = @id_eliminar;";
+            string query = @"IF EXISTS (SELECT 1 FROM dbo.producto WHERE subcategoria_id=@id)
+                                UPDATE dbo.subcategoria SET esta_activo='Inactiva' WHERE id=@id;
+                            ELSE
+                                DELETE FROM dbo.subcategoria WHERE id=@id;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
-            cmd.Parameters.AddWithValue("@id_eliminar", id);
+            cmd.Parameters.AddWithValue("@id", id);
 
 
             try
@@ -200,6 +203,18 @@ namespace EjemploABM.Controladores
                 throw new Exception("Hay un error en la query: " + ex.Message);
             }
 
+        }
+
+        public static bool ReactivarSubcategoria(int id)
+        {
+            const string query = "UPDATE dbo.subcategoria SET esta_activo='Activa' WHERE id=@id;";
+            using (var cmd = new SqlCommand(query, DB_Controller.connection))
+            {
+                cmd.Parameters.AddWithValue("@id", id);
+                try { DB_Controller.connection.Open(); cmd.ExecuteNonQuery(); return true; }
+                catch (Exception ex) { throw new Exception("No se pudo reactivar la subcategoría: " + ex.Message); }
+                finally { if (DB_Controller.connection.State == System.Data.ConnectionState.Open) DB_Controller.connection.Close(); }
+            }
         }
 
 

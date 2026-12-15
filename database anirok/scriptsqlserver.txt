@@ -29,7 +29,7 @@ CREATE TABLE subcategoria (
 CREATE TABLE producto (
   id INT PRIMARY KEY,
   nombre VARCHAR(45),
-  descripción VARCHAR(45),
+  descripción VARCHAR(500),
   precio FLOAT,
   codigo VARCHAR(45),	
   img VARCHAR(45),
@@ -39,7 +39,8 @@ CREATE TABLE producto (
   FOREIGN KEY (subcategoria_id) REFERENCES subcategoria(id),
   FOREIGN KEY (categoria_id) REFERENCES categoria(id),
   talle VARCHAR(45) NULL,
-  stock int
+  stock int,
+  esta_activo bit NOT NULL DEFAULT 1
 );
 
 -- Crear la tabla `cliente`

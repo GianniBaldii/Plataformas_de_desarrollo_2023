@@ -10,8 +10,8 @@ Esta carpeta reúne la documentación técnica, académica y de entrega del proy
 4. `03_DOCUMENTACION_TECNICA/TRAZABILIDAD_PROYECTO.md`: historia y evolución del proyecto.
 5. `03_DOCUMENTACION_TECNICA/DER_BASE_DATOS.md`: modelo entidad-relación de la base.
 6. `03_DOCUMENTACION_TECNICA/VENTAS_Y_DETALLES.md`: diseño técnico de ventas y detalles.
-7. `02_ACADEMICA/GUIA_PRESENTACION_FINAL.md`: recorrido recomendado para la defensa.
-8. `04_GESTION/BACKLOG.md`: pendientes y mejoras futuras.
+7. `04_GESTION/BACKLOG.md`: pendientes y mejoras futuras.
+8. `04_GESTION/GUIA_PRUEBAS_PRESENTACION.txt`: pruebas rápidas para demostrar el sistema.
 
 ## Estructura
 
@@ -21,7 +21,7 @@ Contiene los archivos que se entregan al docente: Word editable y PDF final.
 
 ### `02_ACADEMICA`
 
-Contiene la consigna original, el análisis de cumplimiento y la guía para presentar el proyecto.
+Contiene la consigna original y el análisis de cumplimiento.
 
 ### `03_DOCUMENTACION_TECNICA`
 
@@ -29,7 +29,7 @@ Contiene la documentación de ejecución, arquitectura, trazabilidad, base de da
 
 ### `04_GESTION`
 
-Contiene el backlog y los temas pendientes o planificados.
+Contiene el backlog, los temas pendientes y la guía rápida de pruebas para la presentación.
 
 ## Repositorio
 

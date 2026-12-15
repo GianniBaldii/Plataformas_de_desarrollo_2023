@@ -60,6 +60,14 @@ docker compose down
 
 Los datos quedan guardados en el volumen `anirok-sqlserver-data`.
 
+### Migraciones de base
+
+Después de actualizar el repositorio, ejecutar en SQL Server los archivos de
+`database anirok/migrations` pendientes. En particular,
+`011_baja_logica_producto.sql` agrega `producto.esta_activo`, requerido para
+desactivar productos sin borrar ventas ni historiales. Los productos existentes
+quedan activos por defecto.
+
 ## Ejecutar la aplicación Web
 
 La Web está en `Anirok/AnirokWeb` y usa .NET Framework 4.7.2, Entity Framework 6 y ASP.NET MVC 5. No es la aplicación ASP.NET Core creada durante el primer intento de migración.

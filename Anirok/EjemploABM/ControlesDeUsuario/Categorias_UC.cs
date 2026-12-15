@@ -23,6 +23,8 @@ namespace EjemploABM.ControlesDeUsuario
             PrepararColumnasConfiguracion();
             ListadoVisual.Aplicar(this, guna2DataGridView1, "CATEGORÍAS", "Organización del catálogo por familias de productos", btn_add_cat, lblPaginaActual, btn_anterior, btn_siguiente, label1);
             ListadoVisual.AplicarAcciones(guna2DataGridView1);
+            if (!guna2DataGridView1.Columns.Contains("Reactivar"))
+                guna2DataGridView1.Columns.Add(new DataGridViewButtonColumn { Name = "Reactivar", HeaderText = "Reactivar", UseColumnTextForButtonValue = false, ReadOnly = true });
             txtBuscar.PlaceholderText = "Buscar categoría..."; txtBuscar.Location = new System.Drawing.Point(24, 84); txtBuscar.Size = new System.Drawing.Size(300, 30); txtBuscar.TextChanged += (s,e) => { paginaActual = 1; ActualizarVista(); }; Controls.Add(txtBuscar); EstiloAplicacion.AplicarAControl(txtBuscar);
             CargarCategorias();
         }
@@ -74,6 +76,7 @@ namespace EjemploABM.ControlesDeUsuario
                 guna2DataGridView1.Rows[rowIndex].Cells[4].Value = filtradas[i].UsaSubcategoria ? "Sí" : "No";
                 guna2DataGridView1.Rows[rowIndex].Cells[5].Value = "Editar";
                 guna2DataGridView1.Rows[rowIndex].Cells[6].Value = "Eliminar";
+                if (guna2DataGridView1.Columns.Contains("Reactivar")) guna2DataGridView1.Rows[rowIndex].Cells["Reactivar"].Value = filtradas[i].IsActive == "Activa" ? "" : "Reactivar";
             }
 
             int totalDePaginasFiltradas = CalcularTotalDePaginasFiltradas(); // Reemplaza con tu lógica para calcular el total de páginas filtradas
@@ -96,6 +99,15 @@ namespace EjemploABM.ControlesDeUsuario
         private void guna2DataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
             var senderGrid = (DataGridView)sender;
+            if (senderGrid.Columns[e.ColumnIndex].Name == "Reactivar")
+            {
+                if (Convert.ToString(guna2DataGridView1.Rows[e.RowIndex].Cells[2].Value) == "Activa")
+                { MessageBox.Show("Esta categoría ya está activa.", "Sin cambios", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+                int id = int.Parse(guna2DataGridView1.Rows[e.RowIndex].Cells[0].Value.ToString());
+                if (MessageBox.Show("¿Reactivar esta categoría?", "Confirmar reactivación", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                { try { Categoria_Controller.ReactivarCategoria(id); MessageBox.Show("La categoría fue reactivada.", "Categoría actualizada", MessageBoxButtons.OK, MessageBoxIcon.Information); CargarCategorias(); } catch (Exception ex) { MessageBox.Show(ValidacionEntrada.LimpiarError(ex.Message), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+                return;
+            }
             if (senderGrid.Columns[e.ColumnIndex].Name == "Editar")
             {
                 //EDITAMOS

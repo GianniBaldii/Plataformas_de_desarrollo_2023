@@ -21,13 +21,13 @@ namespace EjemploABM.Modelo
             Nombre = name;
             IsActive = isActive;
             UsaTalle = false;
-            UsaSubcategoria = true;
+            UsaSubcategoria = false;
 
         }
 
         public Categoria()
         {
-            UsaSubcategoria = true;
+            UsaSubcategoria = false;
         }
     }
 }

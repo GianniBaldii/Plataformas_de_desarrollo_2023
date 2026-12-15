@@ -17,6 +17,7 @@ namespace EjemploABM.Modelo
         public String Dni { get; set; }
         public String Contraseña { get; set; }
         public int Rol { get; set; }
+        public bool EstaActivo { get; set; } = true;
 
         public Usuario(int id, string nombre, string apellido, string mail, string telefono, String direccion, String dni, String contraseña, int rol)
         {

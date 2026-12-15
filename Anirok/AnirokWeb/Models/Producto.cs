@@ -20,6 +20,8 @@ namespace AnirokWeb.Models
         public string Proveedor { get; set; }
         public string Talle { get; set; }
         public int Stock { get; set; }
+        [Column("esta_activo")]
+        public bool EstaActivo { get; set; }
 
         [Column("categoria_id"), ForeignKey("Categoria")]
         public int CategoriaId { get; set; }  // Clave foránea a la tabla de Categoría

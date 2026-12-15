@@ -55,7 +55,7 @@ DROP TABLE IF EXISTS `producto` ;
 CREATE TABLE IF NOT EXISTS `producto` (
   `id` INT NOT NULL,
   `nombre` VARCHAR(45) NULL,
-  `descripción` VARCHAR(45) NULL,
+  `descripción` VARCHAR(500) NULL,
   `precio` FLOAT NULL,
   `codigo` VARCHAR(45) NULL,
   `img` VARCHAR(45) NULL,

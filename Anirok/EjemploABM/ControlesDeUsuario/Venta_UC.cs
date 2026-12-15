@@ -56,7 +56,14 @@ namespace EjemploABM.ControlesDeUsuario
             guna2DataGridView1.Rows.Clear();
 
             if (ventas == null) ventas = new List<Venta>();
-            var filtradas = ventas.Where(v => string.IsNullOrWhiteSpace(txtBuscar.Text) || v.Id.ToString().Contains(txtBuscar.Text.Trim()) || v.MetodoDePago.IndexOf(txtBuscar.Text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            var filtradas = ventas
+                .Where(v => string.IsNullOrWhiteSpace(txtBuscar.Text)
+                    || v.Id.ToString().Contains(txtBuscar.Text.Trim())
+                    || (!string.IsNullOrWhiteSpace(v.MetodoDePago)
+                        && v.MetodoDePago.IndexOf(txtBuscar.Text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0))
+                .OrderByDescending(v => v.Fecha)
+                .ThenByDescending(v => v.Id)
+                .ToList();
             int inicio = (paginaActual - 1) * ElementosPorPagina;
             int fin = Math.Min(inicio + ElementosPorPagina, filtradas.Count);
 

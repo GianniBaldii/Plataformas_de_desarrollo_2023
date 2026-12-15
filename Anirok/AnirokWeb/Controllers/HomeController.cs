@@ -14,7 +14,7 @@ namespace AnirokWeb.Controllers
         {
             var productos = _context.Productos
                 .Include(p => p.Categoria)
-                .Where(p => p.Stock > 0)
+                .Where(p => p.EstaActivo && p.Stock > 0)
                 .OrderBy(p => p.Id)
                 .Take(8)
                 .ToList();

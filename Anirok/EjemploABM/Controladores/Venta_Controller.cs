@@ -68,7 +68,10 @@ namespace EjemploABM.Controladores
         public static List<Venta> ObtenerVentas()
         {
             List<Venta> listaVentas = new List<Venta>();
-            string query = "SELECT id, precio_total, fecha, metodo_de_pago, descuento, cliente_id, usuario_id FROM dbo.venta;";
+            // La consulta operativa debe mostrar primero la venta más reciente.
+            // El ID descendente resuelve empates cuando varias ventas comparten fecha.
+            string query = "SELECT id, precio_total, fecha, metodo_de_pago, descuento, cliente_id, usuario_id " +
+                           "FROM dbo.venta ORDER BY fecha DESC, id DESC;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
 

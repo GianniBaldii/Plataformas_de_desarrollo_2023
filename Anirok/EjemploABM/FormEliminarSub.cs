@@ -36,6 +36,7 @@ namespace EjemploABM
         {
             if (Subcategoria_Controller.eliminarSubcategoria(id_eliminar))
             {
+                MessageBox.Show("La operación se realizó correctamente. Si la subcategoría tenía productos asociados, quedó dada de baja lógica para conservar el historial.", "Subcategoría actualizada", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;
                 this.Hide();
             }

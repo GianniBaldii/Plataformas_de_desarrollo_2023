@@ -1,0 +1,241 @@
+ANIROK - GUIA DE PRESENTACION Y PRUEBAS
+======================================
+
+Esta guía está coordinada con la consigna de Plataformas de Desarrollo. Cada
+paso indica qué requisito se demuestra, cómo probarlo y qué conviene explicar.
+La demostración es breve: no hace falta ejecutar todos los ABM completos si el
+requisito ya quedó demostrado con una operación representativa.
+
+OBJETIVO Y ORDEN
+----------------
+Anirok está compuesto por dos aplicaciones que comparten la misma base SQL:
+  • Desktop: administración de la tienda física, catálogo, usuarios y ventas.
+  • Web: catálogo público, registro de clientes, carrito y compra virtual.
+
+Solo se inicia una aplicación por vez. Presentar primero Desktop, cerrarlo por
+completo y luego iniciar Web. No levantar ambos proyectos simultáneamente.
+
+ANTES DE EMPEZAR
+----------------
+1. Verificar que SQL Server esté iniciado y que la base anirok2 exista.
+2. Tener preparado el proyecto correspondiente en Visual Studio.
+3. Usar un producto existente con stock mayor a 1 como respaldo.
+4. Para la compra Web, no consumir la última unidad.
+5. Credenciales de prueba: Administrador Gianni / gianni123; Vendedor Victoria / vic345.
+6. Si se demuestra correo, tener configurado el SMTP según la documentación
+   técnica. El correo es un complemento y no debe impedir demostrar la compra.
+
+BLOQUE 1 - DESKTOP: TIENDA FISICA (5-7 MINUTOS)
+================================================
+Requisitos demostrados: login, navegación, roles, ABM, validaciones,
+categorías de dos niveles, imágenes, venta, stock y comprobante PDF.
+
+1. LOGIN Y ROLES
+----------------
+Ejecutar EjemploABM e iniciar sesión como Gianni / gianni123. Mostrar el menú.
+Explicar: “Desktop concentra la administración de la tienda física. Posee los
+roles Administrador y Vendedor; los permisos se aplican desde el login.”
+  [ ] El administrador accede a los módulos de gestión.
+  [ ] Usuarios es una función administrativa.
+  [ ] Si queda tiempo, cerrar sesión e ingresar como vendedor para mostrar la
+      restricción del menú.
+
+2. ABM DE PROVEEDORES
+---------------------
+Abrir Ver proveedores > Agregar:
+  Nombre Distribuidora Demo Final | Contacto Laura Prueba
+  Teléfono 1144445555 | Email proveedor.demo.final@gmail.com
+  Dirección Av. Corrientes 1234 | CUIT 30-12345678-9
+Guardar, verificar la tabla y editar un dato. Esto demuestra CRUD y validación.
+Si ya existe, mostrar una sola vez el mensaje de duplicado y continuar.
+
+3. CATEGORIA Y SUBCATEGORIA
+---------------------------
+Abrir Ver categorías > Agregar:
+  Nombre Accesorios Demo | Estado Activa
+  Usa subcategorías Sí | Usa talles No
+Explicar: “La consigna solicita categorías de dos niveles. La categoría define
+si sus productos utilizan subcategorías o talles; el producto respeta esa
+decisión.” Verificar que aparece y que la configuración se conserva al editar.
+Crear una subcategoría activa solo si se necesita para el producto.
+
+4. ABM DE PRODUCTO E IMAGEN
+---------------------------
+Abrir Ver productos > Agregar:
+  Nombre Taza Anirok Demo | Descripción Producto creado para la prueba final
+  Código DEMO-2026-01 | Stock 5 | Precio 12500
+  Categoría Accesorios Demo | Subcategoría activa o “sin subcategoría”
+  Talle “sin talle” si la categoría no utiliza talles
+  Proveedor Distribuidora Demo Final | Imagen disponible
+Verificar precio mayor a cero, proveedor como selector, previsualización de
+imagen y producto visible con categoría, proveedor y stock correctos.
+
+5. ABM DE USUARIO Y VALIDACIONES
+-------------------------------
+Abrir Ver usuarios > Agregar:
+  Nombre Usuario Demo | Apellido Presentacion
+  Mail usuario.demo.final@gmail.com | DNI 40999888
+  Contraseña Demo1234! | Rol Vendedor
+Verificar alta, rol visible y contraseña oculta. No se permiten nombre de
+usuario, mail o DNI repetidos; si ya existe, mostrar el mensaje y continuar.
+
+6. VENTA PRESENCIAL, STOCK Y COMPROBANTE
+----------------------------------------
+Abrir Nueva venta, elegir producto con stock, agregar una unidad, elegir
+Consumidor final, seleccionar Efectivo y confirmar. Luego abrir Ventas: la
+venta recién creada debe aparecer arriba. Abrir detalle y descargar el PDF.
+Explicar: “La venta se guarda, descuenta stock y genera un comprobante. El
+historial se ordena desde la última venta hasta la primera.”
+  [ ] Venta registrada con total y método.
+  [ ] Stock actualizado.
+  [ ] Detalle y PDF disponibles.
+
+7. CONSULTAS DE GESTION (OPCIONAL)
+----------------------------------
+Mostrar Precios y costos filtrando por categoría, historial de precios/costos
+o Usuarios > Envíos de mail. Explicar qué información permite controlar.
+
+CIERRE DEL DESKTOP
+------------------
+“Desktop administra la operación presencial. Los datos se guardan en la misma
+base que utiliza la Web.” Cerrar EjemploABM antes de iniciar la Web.
+
+BLOQUE 2 - WEB: CATALOGO Y COMPRA VIRTUAL (5-7 MINUTOS)
+========================================================
+Requisitos demostrados: misma base, login, registro único, navegación,
+contacto, carrito, compra, stock y comprobante.
+
+1. CATALOGO SIN LOGIN
+---------------------
+Iniciar AnirokWeb con IIS Express. Mostrar inicio, categorías, buscador e
+imágenes. Buscar el producto creado o uno de respaldo y abrir su detalle.
+Verificar que precio, imagen y stock sean correctos y que no se expongan
+proveedor, código ni otros datos internos.
+
+2. REGISTRO Y UNICIDAD
+----------------------
+Abrir Crear cuenta:
+  Usuario cliente.demo.final | Nombre Cliente Demo | Apellido Presentacion
+  Email cliente.demo.final@gmail.com | Teléfono 1122223333
+  Dirección Calle Demo 100 | DNI 40999888 | Contraseña Cliente123!
+Verificar registro y que email, usuario y DNI repetidos muestren un mensaje
+claro.
+
+3. LOGIN Y CARRITO
+------------------
+Iniciar sesión, volver al producto, presionar Agregar al carrito y abrirlo.
+Verificar usuario identificado, producto agregado, cantidad, subtotal y total.
+La cantidad no puede superar el stock.
+
+4. COMPRA WEB, STOCK Y PDF
+--------------------------
+Confirmar compra, mostrar operación confirmada y descargar el comprobante PDF.
+Explicar: “La compra registra venta y detalle y descuenta stock en una
+transacción. Si SMTP falla, la compra no se pierde: el envío queda pendiente
+para reintentar desde Desktop.”
+  [ ] Venta confirmada.
+  [ ] PDF descargable.
+  [ ] Stock compartido actualizado.
+  [ ] Si falla SMTP, mostrar comprobante y envío pendiente.
+
+5. CONTACTO (OPCIONAL, 30 SEGUNDOS)
+-----------------------------------
+Completar un mensaje corto desde Contacto y mostrar la confirmación. Explicar
+que la consulta se valida y queda registrada en la base.
+
+CIERRE GENERAL
+==============
+“La Web es el canal virtual de compra y Desktop el sistema de administración
+de la tienda física. Ambas comparten la base, por eso lo creado en Desktop se
+publica en Web y una compra Web actualiza el stock.”
+
+SI ALGO FALLA
+-------------
+  • No repetir una operación varias veces.
+  • Mostrar el mensaje de validación y explicar qué requisito protege.
+  • Usar el producto de respaldo.
+  • Si falla SMTP, mostrar PDF y envío pendiente: la compra sigue siendo válida.
+  • Si hay duplicado, explicar que es una restricción esperada.
+  • Si Web no responde, cerrar Desktop y reiniciar IIS Express.
+
+COMO CUMPLIMOS LA CONSIGNA
+==========================
+Esta sección sirve para explicar, durante la entrega, qué parte del sistema
+demuestra cada requisito solicitado.
+
+1. APLICACIÓN DE ESCRITORIO
+----------------------------
+EjemploABM concentra la gestión interna de la tienda física: usuarios, roles,
+proveedores, categorías, subcategorías, productos, costos, ventas y consultas.
+La navegación centralizada y los ABM permiten administrar el catálogo y la
+operación diaria desde una única aplicación.
+
+2. APLICACIÓN WEB
+-----------------
+AnirokWeb funciona como canal de venta virtual. Permite consultar el catálogo,
+registrarse, iniciar sesión, armar un carrito y confirmar una compra. Ambas
+aplicaciones usan la misma base, por lo que los productos y el stock se
+comparten entre Desktop y Web.
+
+3. ABM Y REGLAS DE NEGOCIO
+--------------------------
+Los ABM implementan alta, consulta, modificación y baja. Las bajas respetan
+las relaciones existentes: si un registro ya fue utilizado, se aplica baja
+lógica para conservar ventas, historial y trazabilidad; si no tiene relaciones,
+puede eliminarse físicamente. Los listados muestran el estado y permiten
+reactivar registros inactivos.
+
+4. VALIDACIONES DE DATOS Y SEGURIDAD SQL
+----------------------------------------
+Los formularios validan obligatoriedad, formato, longitud y rango antes de
+guardar. Se controlan, entre otros, email, teléfono, DNI, CUIT, precio, stock,
+contraseña y duplicados.
+
+Las consultas usan parámetros SQL. Por ejemplo:
+
+  SELECT * FROM usuario WHERE nombre = @nombre
+  cmd.Parameters.AddWithValue("@nombre", nombre);
+
+El valor ingresado se trata como dato y no como código SQL. Esto evita que una
+entrada como `' OR 1=1 --` pueda modificar la consulta o acceder a información.
+También se utilizan transacciones en compras y actualización de stock, control
+de roles, cuentas activas y límites de longitud en la base.
+
+5. CATEGORÍAS, SUBCATEGORÍAS Y VARIANTES
+-----------------------------------------
+Cada categoría define si utiliza subcategorías o talles. El formulario de
+producto adapta sus selectores a esa configuración y permite indicar que no
+corresponde. Así se evita exigir una subcategoría o talle cuando el tipo de
+producto no lo necesita.
+
+6. IMÁGENES Y PRESENTACIÓN DEL CATÁLOGO
+---------------------------------------
+Los productos admiten carga y previsualización de imágenes. La Web muestra la
+información necesaria para comprar —nombre, descripción, precio, disponibilidad
+e imagen— sin exponer datos internos como proveedor o código.
+
+7. VENTAS, STOCK Y COMPROBANTE
+------------------------------
+Cada venta registra cabecera y detalle, descuenta stock dentro de una
+transacción y genera un comprobante PDF. El historial de ventas se ordena desde
+la operación más reciente. La compra Web utiliza el mismo stock que Desktop.
+
+8. CORREO Y TRAZABILIDAD
+------------------------
+Los comprobantes y notificaciones se registran en la tabla de envíos. Si SMTP
+no está disponible, la compra igualmente queda confirmada, el PDF sigue siendo
+descargable y el envío queda pendiente para reintentar desde Desktop.
+
+9. LOGS Y MANEJO DE ERRORES
+---------------------------
+Las operaciones importantes y los errores se registran o se muestran con
+mensajes controlados. La aplicación no expone seguimientos técnicos al usuario:
+indica qué ocurrió y qué acción puede realizarse para continuar.
+
+10. PRUEBA DE INTEGRACIÓN FINAL
+-------------------------------
+La demostración completa es: crear o modificar un producto en Desktop,
+encontrarlo en la Web, registrarse, agregarlo al carrito, comprarlo y verificar
+en Desktop la venta, el descuento de stock, el PDF y el estado del envío.
+Esta secuencia demuestra que los dos canales están integrados y cumplen el
+flujo principal solicitado.

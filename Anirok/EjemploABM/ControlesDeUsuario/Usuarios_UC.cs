@@ -32,6 +32,10 @@ namespace EjemploABM.ControlesDeUsuario
                 guna2DataGridView1.Columns.Add(new DataGridViewButtonColumn { Name = "Resetear", HeaderText = "Seguridad", Text = "Resetear clave", UseColumnTextForButtonValue = true, ReadOnly = true });
                 guna2DataGridView1.Columns["Resetear"].ToolTipText = "Genera una contraseña temporal. Luego podrá enviarse por correo al usuario.";
             }
+            if (!guna2DataGridView1.Columns.Contains("Estado"))
+                guna2DataGridView1.Columns.Add(new DataGridViewTextBoxColumn { Name = "Estado", HeaderText = "Estado", ReadOnly = true });
+            if (!guna2DataGridView1.Columns.Contains("Reactivar"))
+                guna2DataGridView1.Columns.Add(new DataGridViewButtonColumn { Name = "Reactivar", HeaderText = "Reactivar", UseColumnTextForButtonValue = false, ReadOnly = true });
             ListadoVisual.AplicarAcciones(guna2DataGridView1);
             txtBuscar.PlaceholderText = "Buscar usuario..."; txtBuscar.Location = new System.Drawing.Point(24, 84); txtBuscar.Size = new System.Drawing.Size(300, 30); txtBuscar.TextChanged += (s,e) => cargarUsuarios(); Controls.Add(txtBuscar); EstiloAplicacion.AplicarAControl(txtBuscar);
             var btnConsultas = new Guna2Button { Text = "CONSULTAS WEB", Location = new System.Drawing.Point(340, 84), Size = new System.Drawing.Size(170, 32), BorderRadius = 8 };
@@ -90,6 +94,8 @@ namespace EjemploABM.ControlesDeUsuario
 
                 guna2DataGridView1.Rows[rowIndex].Cells[9].Value = "Editar";
                 guna2DataGridView1.Rows[rowIndex].Cells[10].Value = "Eliminar";
+                guna2DataGridView1.Rows[rowIndex].Cells["Estado"].Value = usr.EstaActivo ? "Activo" : "Inactivo";
+                guna2DataGridView1.Rows[rowIndex].Cells["Reactivar"].Value = usr.EstaActivo ? "" : "Reactivar";
 
             }
         }
@@ -101,6 +107,19 @@ namespace EjemploABM.ControlesDeUsuario
             Debug.WriteLine("Celda seleccionada: " + e.ColumnIndex + ", " + e.RowIndex);
 
             var senderGrid = (DataGridView)sender;
+            if (senderGrid.Columns[e.ColumnIndex].Name == "Reactivar")
+            {
+                if (Convert.ToString(guna2DataGridView1.Rows[e.RowIndex].Cells["Estado"].Value) == "Activo")
+                { MessageBox.Show("Este usuario ya está activo.", "Sin cambios", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+                int idReactivar;
+                if (!int.TryParse(Convert.ToString(guna2DataGridView1.Rows[e.RowIndex].Cells[0].Value), out idReactivar)) return;
+                if (MessageBox.Show("¿Reactivar este usuario?", "Confirmar reactivación", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                {
+                    try { Usuario_Controller.ReactivarUsuario(idReactivar); MessageBox.Show("El usuario fue reactivado.", "Usuario actualizado", MessageBoxButtons.OK, MessageBoxIcon.Information); cargarUsuarios(); }
+                    catch (Exception ex) { MessageBox.Show(ValidacionEntrada.LimpiarError(ex.Message), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+                }
+                return;
+            }
             if (senderGrid.Columns[e.ColumnIndex].Name == "Resetear")
             {
                 int idReset;

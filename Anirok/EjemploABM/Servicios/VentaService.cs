@@ -99,14 +99,18 @@ namespace EjemploABM.Servicios
         private static int ObtenerStock(SqlConnection connection, SqlTransaction transaction, int productoId)
         {
             using (SqlCommand command = new SqlCommand(
-                "SELECT stock FROM dbo.producto WITH (UPDLOCK, HOLDLOCK) WHERE id = @productoId;",
+                "SELECT stock, esta_activo FROM dbo.producto WITH (UPDLOCK, HOLDLOCK) WHERE id = @productoId;",
                 connection, transaction))
             {
                 command.Parameters.Add("@productoId", SqlDbType.Int).Value = productoId;
-                object value = command.ExecuteScalar();
-                if (value == null || value == DBNull.Value)
-                    throw new InvalidOperationException("El producto " + productoId + " no existe.");
-                return Convert.ToInt32(value);
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    if (!reader.Read())
+                        throw new InvalidOperationException("El producto " + productoId + " no existe.");
+                    if (!reader.GetBoolean(1))
+                        throw new InvalidOperationException("El producto " + productoId + " está dado de baja y no está disponible para la venta.");
+                    return Convert.ToInt32(reader.GetValue(0));
+                }
             }
         }
 

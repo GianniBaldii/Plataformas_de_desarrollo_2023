@@ -21,7 +21,14 @@ namespace AnirokWeb.Controllers
         public ActionResult Login(string usuarioOEmail, string contrasena, string returnUrl)
         {
             var identificador = (usuarioOEmail ?? "").Trim();
-            var usuario = _context.Usuarios.FirstOrDefault(u => u.Mail == identificador || u.Nombre == identificador);
+            var usuario = _context.Usuarios.FirstOrDefault(u => u.EstaActivo && (u.Mail == identificador || u.Nombre == identificador));
+            var usuarioInactivo = usuario == null && _context.Usuarios.Any(u => !u.EstaActivo && (u.Mail == identificador || u.Nombre == identificador));
+            if (usuarioInactivo)
+            {
+                TempData["ErrorMessage"] = "Este usuario está desactivado. No puede iniciar sesión; contactá a administración para solicitar la reactivación.";
+                ViewBag.ReturnUrl = returnUrl;
+                return View();
+            }
             if (usuario == null || !PasswordService.Verify(contrasena, usuario.Contrasena))
             {
                 TempData["ErrorMessage"] = "Usuario/email o contraseña incorrectos.";

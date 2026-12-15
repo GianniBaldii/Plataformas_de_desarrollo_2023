@@ -28,7 +28,7 @@ namespace AnirokWeb.Controllers
             // Consultamos los productos directamente desde la base de datos usando Entity Framework
             var productosCategoria = _context.Productos
                                     .Include(p => p.Categoria)
-                                    .Where(p => p.CategoriaId == categoria.Id)
+                                    .Where(p => p.EstaActivo && p.CategoriaId == categoria.Id)
                                     .OrderBy(p => p.Nombre)
                                     .ToList();
 
@@ -83,7 +83,7 @@ namespace AnirokWeb.Controllers
         public ActionResult Ver(int id)
         {
             // Obtener el producto de la base de datos usando su ID
-            var producto = _context.Productos.Include(p => p.Categoria).FirstOrDefault(p => p.Id == id);
+            var producto = _context.Productos.Include(p => p.Categoria).FirstOrDefault(p => p.Id == id && p.EstaActivo);
 
             if (producto == null)
             {
@@ -99,7 +99,9 @@ namespace AnirokWeb.Controllers
             var texto = (buscar ?? "").Trim();
             var productos = _context.Productos
                 .Include(p => p.Categoria)
-                .Where(p => texto == "" || p.Nombre.Contains(texto) || p.Descripcion.Contains(texto))
+                .Where(p => p.EstaActivo && (texto == ""
+                    || p.Nombre.Contains(texto)
+                    || (p.Descripcion != null && p.Descripcion.Contains(texto))))
                 .OrderBy(p => p.Nombre)
                 .ToList();
             ViewBag.Categoria = texto == "" ? "Todos los productos" : "Resultados para: " + texto;

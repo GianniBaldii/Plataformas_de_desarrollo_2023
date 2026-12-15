@@ -87,7 +87,7 @@ namespace EjemploABM.ControlesDeUsuario
             };
             Controls.Add(btnHistorial);
 
-            var lblAumento = new Label { Text = "Aumento %:", AutoSize = true, Location = new Point(780, 94) };
+            var lblAumento = new Label { Text = "Variación %:", AutoSize = true, Location = new Point(780, 94) };
             Controls.Add(lblAumento);
             txtPorcentaje.Text = "0";
             txtPorcentaje.Location = new Point(850, 88);
@@ -443,10 +443,10 @@ namespace EjemploABM.ControlesDeUsuario
             decimal porcentaje;
             if (!decimal.TryParse(txtPorcentaje.Text, out porcentaje) || porcentaje < -90 || porcentaje > 500)
             {
-                MessageBox.Show("Ingresá un porcentaje entre -90 y 500.", "Aumento no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Ingresá una variación entre -90% y 500%.", "Variación no válida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (MessageBox.Show("Se actualizarán los precios de todos los productos un " + porcentaje + "%. ¿Continuar?", "Confirmar actualización", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (MessageBox.Show("Se aplicará una variación de " + porcentaje + "% a los precios de todos los productos. ¿Continuar?", "Confirmar actualización", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try
             {
@@ -460,7 +460,9 @@ namespace EjemploABM.ControlesDeUsuario
 DECLARE @Cambios TABLE (producto_id INT, precio_anterior REAL, precio_nuevo REAL, costo_actual REAL, moneda VARCHAR(3), dolar REAL);
 INSERT INTO @Cambios
 SELECT id, precio, ROUND((precio * (1 + @porcentaje / 100.0)) / 500, 0) * 500, costo, costo_moneda, cotizacion_dolar
-FROM dbo.producto WHERE precio IS NOT NULL;
+FROM dbo.producto
+WHERE precio IS NOT NULL
+  AND ROUND((precio * (1 + @porcentaje / 100.0)) / 500, 0) * 500 <> precio;
 UPDATE p SET precio = c.precio_nuevo FROM dbo.producto p INNER JOIN @Cambios c ON c.producto_id = p.id;
 INSERT INTO dbo.producto_historial_precio
 (id, producto_id, costo_anterior, costo_nuevo, precio_anterior, precio_nuevo, moneda_costo, cotizacion_dolar, fecha_cambio, usuario_id, motivo, origen)
@@ -477,7 +479,7 @@ FROM @Cambios;";
                     transaction.Commit();
                 }
                 connection.Close();
-                MessageBox.Show("Precios actualizados y registrados en el historial.", "Actualización realizada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("La variación se aplicó y quedó registrada en el historial. Si fue 0% o el redondeo no modificó valores, no se generaron cambios.", "Actualización realizada", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 CargarProductos();
             }
             catch (Exception ex)
@@ -497,12 +499,12 @@ FROM @Cambios;";
             decimal porcentaje;
             if (!decimal.TryParse(txtPorcentaje.Text, out porcentaje) || porcentaje < -90 || porcentaje > 500)
             {
-                MessageBox.Show("Ingresá un porcentaje entre -90 y 500.", "Aumento no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Ingresá una variación entre -90% y 500%.", "Variación no válida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             int categoriaId = Convert.ToInt32(cmbCategoria.SelectedValue);
             string categoriaNombre = Convert.ToString(cmbCategoria.Text);
-            if (MessageBox.Show("Se actualizarán los precios de '" + categoriaNombre + "' un " + porcentaje + "%. ¿Continuar?", "Confirmar actualización", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (MessageBox.Show("Se aplicará una variación de " + porcentaje + "% a la categoría '" + categoriaNombre + "'. ¿Continuar?", "Confirmar actualización", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             var connection = DB_Controller.connection;
             try
             {
@@ -515,7 +517,10 @@ FROM @Cambios;";
 DECLARE @Cambios TABLE (producto_id INT, precio_anterior REAL, precio_nuevo REAL, costo_actual REAL, moneda VARCHAR(3), dolar REAL);
 INSERT INTO @Cambios
 SELECT id, precio, ROUND((precio * (1 + @porcentaje / 100.0)) / 500, 0) * 500, costo, costo_moneda, cotizacion_dolar
-FROM dbo.producto WHERE precio IS NOT NULL AND categoria_id = @categoria;
+FROM dbo.producto
+WHERE precio IS NOT NULL
+  AND categoria_id = @categoria
+  AND ROUND((precio * (1 + @porcentaje / 100.0)) / 500, 0) * 500 <> precio;
 UPDATE p SET precio = c.precio_nuevo FROM dbo.producto p INNER JOIN @Cambios c ON c.producto_id = p.id;
 INSERT INTO dbo.producto_historial_precio
 (id, producto_id, costo_anterior, costo_nuevo, precio_anterior, precio_nuevo, moneda_costo, cotizacion_dolar, fecha_cambio, usuario_id, motivo, origen)

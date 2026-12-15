@@ -23,7 +23,7 @@ namespace EjemploABM.Controladores
             Usuario user = null;
 
             // Consulta para autenticar al usuario
-            string query = "SELECT id, nombre, apellido, mail, telefono, direccion, dni, contraseña, rol FROM dbo.usuario WHERE (nombre = @usr OR mail = @usr);";
+            string query = "SELECT id, nombre, apellido, mail, telefono, direccion, dni, contraseña, rol, esta_activo FROM dbo.usuario WHERE (nombre = @usr OR mail = @usr) AND esta_activo = 1;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
             cmd.Parameters.AddWithValue("@usr", usr);
@@ -79,16 +79,8 @@ namespace EjemploABM.Controladores
         {
             //Darlo de alta en la BBDD
 
-            string query = "insert into dbo.usuario values" +
-               "(@id, " +
-               "@nombre, " +
-               "@apellido, " +
-               "@mail, " +
-               "@telefono, " +
-               "@direccion, " +
-               "@dni, " +
-               "@contraseña, " +
-               "@rol);";
+            string query = "insert into dbo.usuario (id,nombre,apellido,mail,telefono,direccion,dni,contraseña,rol,esta_activo) values " +
+               "(@id,@nombre,@apellido,@mail,@telefono,@direccion,@dni,@contraseña,@rol,1);";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
             cmd.Parameters.AddWithValue("@id", obtenerMaxId() + 1);
@@ -174,7 +166,7 @@ namespace EjemploABM.Controladores
         public static List<Usuario> obtenerTodos()
         {
             List<Usuario> list = new List<Usuario>();
-            string query = "SELECT id, nombre, apellido, mail, telefono, direccion, dni, contraseña, rol FROM dbo.usuario;";
+            string query = "SELECT id, nombre, apellido, mail, telefono, direccion, dni, contraseña, rol, esta_activo FROM dbo.usuario;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
 
@@ -185,7 +177,9 @@ namespace EjemploABM.Controladores
 
                 while (reader.Read())
                 {
-                    list.Add(new Usuario(reader.GetInt32(0), reader.GetString(1), reader.GetString(2), reader.GetString(3), reader.GetString(4), reader.GetString(5), reader.GetString(6), reader.GetString(7), reader.GetInt32(8)));
+                    var usuario = new Usuario(reader.GetInt32(0), reader.GetString(1), reader.GetString(2), reader.GetString(3), reader.GetString(4), reader.GetString(5), reader.GetString(6), reader.GetString(7), reader.GetInt32(8));
+                    usuario.EstaActivo = reader.IsDBNull(9) || reader.GetBoolean(9);
+                    list.Add(usuario);
          
                     Trace.WriteLine("Usr encontrado, nombre: " + reader.GetString(1));
                 }
@@ -209,7 +203,7 @@ namespace EjemploABM.Controladores
         public static Usuario obtenerPorId(int id)
         {
             Usuario usr = new Usuario();
-            string query = "SELECT id, nombre, apellido, mail, telefono, direccion, dni, contraseña, rol FROM dbo.usuario WHERE id = @id;";
+            string query = "SELECT id, nombre, apellido, mail, telefono, direccion, dni, contraseña, rol, esta_activo FROM dbo.usuario WHERE id = @id;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
             cmd.Parameters.AddWithValue("@id", id);
@@ -222,6 +216,7 @@ namespace EjemploABM.Controladores
                 while (reader.Read())
                 {
                     usr = new Usuario(reader.GetInt32(0), reader.GetString(1), reader.GetString(2), reader.GetString(3), reader.GetString(4), reader.GetString(5), reader.GetString(6), reader.GetString(7), reader.GetInt32(8));
+                    usr.EstaActivo = reader.IsDBNull(9) || reader.GetBoolean(9);
                     Trace.WriteLine("Usr encontrado, nombre: " + reader.GetString(1));
                 }
 
@@ -286,10 +281,15 @@ namespace EjemploABM.Controladores
         {
             //Darlo de alta en la BBDD
 
-            string query = "DELETE FROM usuario WHERE id = @id_eliminar;";
+            string query = @"IF EXISTS (SELECT 1 FROM dbo.venta WHERE usuario_id=@id)
+                                OR EXISTS (SELECT 1 FROM dbo.producto_historial_precio WHERE usuario_id=@id)
+                                OR EXISTS (SELECT 1 FROM dbo.usuario_urls WHERE usuario_id=@id)
+                                UPDATE dbo.usuario SET esta_activo=0 WHERE id=@id;
+                            ELSE
+                                DELETE FROM dbo.usuario WHERE id=@id;";
 
             SqlCommand cmd = new SqlCommand(query, DB_Controller.connection);
-            cmd.Parameters.AddWithValue("@id_eliminar", id);
+            cmd.Parameters.AddWithValue("@id", id);
             
 
             try
@@ -304,6 +304,18 @@ namespace EjemploABM.Controladores
                 throw new Exception("Hay un error en la query: " + ex.Message);
             }
 
+        }
+
+        public static bool ReactivarUsuario(int id)
+        {
+            const string query = "UPDATE dbo.usuario SET esta_activo=1 WHERE id=@id;";
+            using (var cmd = new SqlCommand(query, DB_Controller.connection))
+            {
+                cmd.Parameters.AddWithValue("@id", id);
+                try { DB_Controller.connection.Open(); cmd.ExecuteNonQuery(); return true; }
+                catch (Exception ex) { throw new Exception("No se pudo reactivar el usuario: " + ex.Message); }
+                finally { if (DB_Controller.connection.State == System.Data.ConnectionState.Open) DB_Controller.connection.Close(); }
+            }
         }
 
 

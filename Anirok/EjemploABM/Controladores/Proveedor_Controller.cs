@@ -40,8 +40,30 @@ namespace EjemploABM.Controladores
         public static void Desactivar(int id)
         {
             bool cerrar = AbrirConexion();
-            try { using (var command = new SqlCommand("UPDATE dbo.proveedor SET esta_activo='Inactiva' WHERE id=@id", DB_Controller.connection)) { command.Parameters.AddWithValue("@id", id); command.ExecuteNonQuery(); } }
+            try
+            {
+                using (var command = new SqlCommand(@"DECLARE @nombre VARCHAR(100);
+                    SELECT @nombre=nombre FROM dbo.proveedor WHERE id=@id;
+                    IF EXISTS (SELECT 1 FROM dbo.producto WHERE proovedor=@nombre)
+                        UPDATE dbo.proveedor SET esta_activo='Inactiva' WHERE id=@id;
+                    ELSE
+                        DELETE FROM dbo.proveedor WHERE id=@id;", DB_Controller.connection))
+                {
+                    command.Parameters.AddWithValue("@id", id);
+                    command.ExecuteNonQuery();
+                }
+            }
             finally { if (cerrar) DB_Controller.connection.Close(); }
+        }
+
+        public static void Reactivar(int id)
+        {
+            using (var command = new SqlCommand("UPDATE dbo.proveedor SET esta_activo='Activa' WHERE id=@id", DB_Controller.connection))
+            {
+                command.Parameters.AddWithValue("@id", id);
+                try { DB_Controller.connection.Open(); command.ExecuteNonQuery(); }
+                finally { if (DB_Controller.connection.State == System.Data.ConnectionState.Open) DB_Controller.connection.Close(); }
+            }
         }
 
         private static bool AbrirConexion()

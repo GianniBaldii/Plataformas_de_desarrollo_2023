@@ -20,7 +20,7 @@ namespace AnirokWeb.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult AgregarAlCarrito(int productoId, int cantidad = 1)
         {
-            var producto = _context.Productos.FirstOrDefault(p => p.Id == productoId);
+            var producto = _context.Productos.FirstOrDefault(p => p.Id == productoId && p.EstaActivo);
             if (producto == null) return HttpNotFound();
             if (producto.Stock <= 0)
             {
@@ -59,7 +59,7 @@ namespace AnirokWeb.Controllers
         public ActionResult Actualizar(int productoId, int cantidad)
         {
             var carrito = ObtenerCarrito();
-            var producto = _context.Productos.FirstOrDefault(p => p.Id == productoId);
+            var producto = _context.Productos.FirstOrDefault(p => p.Id == productoId && p.EstaActivo);
             if (producto == null) return HttpNotFound();
             if (cantidad > producto.Stock)
             {
@@ -162,7 +162,7 @@ namespace AnirokWeb.Controllers
         {
             var carrito = ObtenerCarrito();
             var ids = carrito.Select(x => x.ProductoId).ToList();
-            var productos = _context.Productos.Where(p => ids.Contains(p.Id)).ToList();
+            var productos = _context.Productos.Where(p => ids.Contains(p.Id) && p.EstaActivo).ToList();
             return new CarritoViewModel
             {
                 Lineas = carrito.Join(productos, item => item.ProductoId, producto => producto.Id, (item, producto) => new CarritoLineaViewModel { Producto = producto, Cantidad = item.Cantidad }).ToList()
